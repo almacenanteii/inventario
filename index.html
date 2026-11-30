@@ -5264,11 +5264,11 @@ function imprimirMarbetes_(datos,formato,kit,titulo){
 function htmlEtiquetasUbic_(codigos){
   const css='@page{size:104mm 75.8mm;margin:0}*{box-sizing:border-box;margin:0;padding:0}html,body{width:104mm;background:#fff}body{font-family:Arial,Helvetica,sans-serif;color:#000}'+
     '.u{width:104mm;height:75.8mm;padding:1.2mm;page-break-after:always;overflow:hidden}.u:last-child{page-break-after:auto}'+
-    '.um{height:100%;border:2pt solid #000;border-radius:2mm;display:flex;align-items:center;justify-content:center;overflow:hidden}'+
-    '.um b{font-weight:900;white-space:nowrap;letter-spacing:1px}';
+    '.um{height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}'+
+    '.um b{font-weight:900;white-space:nowrap}';
   const cuerpo=codigos.map(function(c){
     const n=c.length;
-    const fs=n<=5?88:(n===6?74:(n===7?64:Math.max(30,Math.floor(430/n))));
+    const fs=Math.min(72,Math.floor(250/(Math.max(n,4)*0.78)));
     return '<div class="u"><div class="um"><b style="font-size:'+fs+'pt">'+escAttr(c)+'</b></div></div>';
   }).join('');
   return '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Etiquetas de ubicación</title><!--PG_NUM_OFF--><style>'+css+'</style></head><body>'+cuerpo+'<script>window.onload=function(){window.print();}<\/script></body></html>';
