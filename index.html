@@ -618,6 +618,7 @@ header.h-dev{background:var(--tl)}
         <button class="menu-item" onclick="imprimirFormatoConteoSel();cerrarMenusImprimir()">🖨️ Formato de conteo (clave seleccionada)</button>
         <button class="menu-item" id="btn-inv-etiquetas" onclick="imprimirEtiquetasConteoSel();cerrarMenusImprimir()">🏷️ Etiquetas de conteo (Zebra) de lo seleccionado</button>
         <button class="menu-item" onclick="abrirMarbetes();cerrarMenusImprimir()">📋 Marbetes de inventario (carta / Zebra)</button>
+        <button class="menu-item" onclick="abrirEtiquetasUbic();cerrarMenusImprimir()">📍 Etiquetas de ubicación (Zebra)</button>
         <button class="menu-item" onclick="imprimirClaveCompletaSel();cerrarMenusImprimir()">🖨️ Imprimir clave completa (lotes + ubicaciones)</button>
         <button class="menu-item" onclick="imprimirCaratulasLotesSel();cerrarMenusImprimir()">🖨️ Imprimir carátula(s) de lote(s) seleccionados</button>
         <button class="menu-item" onclick="imprimirBitacoraUbicaciones();cerrarMenusImprimir()">🖨️ Bitácora de ubicaciones</button>
@@ -5257,6 +5258,58 @@ function imprimirMarbetes_(datos,formato,kit,titulo){
   win.document.write(htmlDocMarbetes_(datos,formato,kit,titulo));
   win.document.close();
   win.focus();
+}
+
+// ---------- Etiquetas de ubicación (Zebra 104 x 75.8): solo el código, grande ----------
+function htmlEtiquetasUbic_(codigos){
+  const css='@page{size:104mm 75.8mm;margin:0}*{box-sizing:border-box;margin:0;padding:0}html,body{width:104mm;background:#fff}body{font-family:Arial,Helvetica,sans-serif;color:#000}'+
+    '.u{width:104mm;height:75.8mm;padding:1.2mm;page-break-after:always;overflow:hidden}.u:last-child{page-break-after:auto}'+
+    '.um{height:100%;border:2pt solid #000;border-radius:2mm;display:flex;align-items:center;justify-content:center;overflow:hidden}'+
+    '.um b{font-weight:900;white-space:nowrap;letter-spacing:1px}';
+  const cuerpo=codigos.map(function(c){
+    const n=c.length;
+    const fs=n<=5?88:(n===6?74:(n===7?64:Math.max(30,Math.floor(430/n))));
+    return '<div class="u"><div class="um"><b style="font-size:'+fs+'pt">'+escAttr(c)+'</b></div></div>';
+  }).join('');
+  return '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Etiquetas de ubicación</title><!--PG_NUM_OFF--><style>'+css+'</style></head><body>'+cuerpo+'<script>window.onload=function(){window.print();}<\/script></body></html>';
+}
+function abrirEtiquetasUbic(){
+  const st=estadoUbicaciones_();
+  const racks=Array.from(new Set(st.map(function(e){return e.rack;}))).sort();
+  const overlay=document.createElement('div');
+  overlay.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px';
+  const lb='font-size:12px;font-weight:700;color:#555;margin:12px 0 4px';
+  const sel='width:100%;padding:11px;border:1.5px solid #e2e2e2;border-radius:10px;font-size:14px';
+  overlay.innerHTML='<div style="background:#fff;border-radius:16px;padding:22px;width:100%;max-width:400px">'+
+    '<div style="font-size:15px;font-weight:800;color:#E8671A;margin-bottom:2px">📍 Etiquetas de ubicación</div>'+
+    '<div style="font-size:12px;color:#7a7a7a">Zebra 104 × 75.8 mm, solo el código de la ubicación.</div>'+
+    '<div style="'+lb+'">Rack</div><select id="eu-rack" style="'+sel+'"><option value="">Todos</option>'+racks.map(function(r){return '<option value="'+r+'">Rack '+r+'</option>';}).join('')+'</select>'+
+    '<div style="'+lb+'">Casillas</div>'+
+    '<label style="display:block;font-size:13px;margin:3px 0"><input type="radio" name="eu-que" value="todas" checked> Todas</label>'+
+    '<label style="display:block;font-size:13px;margin:3px 0"><input type="radio" name="eu-que" value="ocupadas"> Solo las ocupadas ahora</label>'+
+    '<div id="eu-res" style="margin-top:12px;padding:9px 11px;border-radius:8px;background:#F5F5F5;font-size:12.5px;font-weight:700;color:#455A64"></div>'+
+    '<div style="display:flex;gap:8px;margin-top:14px"><button id="eu-cancel" style="flex:1;padding:12px;border:1.5px solid #e2e2e2;border-radius:10px;font-size:13px;font-weight:700;background:#fff;cursor:pointer;color:#7a7a7a">Cancelar</button>'+
+    '<button id="eu-ok" style="flex:2;padding:12px;border:none;border-radius:10px;font-size:13px;font-weight:700;background:#E8671A;color:#fff;cursor:pointer">🖨️ Imprimir</button></div></div>';
+  document.body.appendChild(overlay);
+  const lista=function(){
+    const r=overlay.querySelector('#eu-rack').value,q=overlay.querySelector('input[name="eu-que"]:checked').value;
+    return st.filter(function(e){return (!r||e.rack===r)&&(q==='todas'||e.estado==='OCUPADA');}).map(function(e){return e.codigo;});
+  };
+  const refrescar=function(){
+    const n=lista().length,ok=overlay.querySelector('#eu-ok');
+    overlay.querySelector('#eu-res').textContent=n?(n+' etiqueta'+(n===1?'':'s')):'No hay ubicaciones con ese filtro';
+    ok.disabled=!n;ok.style.opacity=n?'1':'.45';
+  };
+  overlay.querySelectorAll('input,select').forEach(function(i){i.addEventListener('change',refrescar);});
+  overlay.querySelector('#eu-cancel').onclick=function(){overlay.remove();};
+  overlay.querySelector('#eu-ok').onclick=function(){
+    const l=lista();if(!l.length)return;
+    const win=window.open('','_blank');
+    if(!win||!win.document){alert('No se pudo abrir la impresión. Permite ventanas emergentes para este sitio e inténtalo de nuevo.');return;}
+    win.document.write(htmlEtiquetasUbic_(l));win.document.close();win.focus();
+    overlay.remove();
+  };
+  refrescar();
 }
 
 // Botón "🏷️ Etiqueta" de cada lote (contado o no).
