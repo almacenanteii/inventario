@@ -5098,7 +5098,7 @@ function htmlMarbeteCarta_(m,kit,titulo){
     '<div class="tl"><i>Ubicación</i>'+escAttr(m.ubic||'')+'</div><div class="tl"><i>Contó (firma)</i></div></div>';
   const cuerpoTop=
     '<div class="top"><div class="tit">'+escAttr(titulo)+'<small>Laboratorios Anteii</small></div><div class="folio"><span>FOLIO</span><b>'+folio+'</b></div></div>'+
-    '<div class="row">'+mbCelda_('Almacén',m.almacen)+mbCelda_('Ubicación (rack · casilla)',m.ubic)+cond+'</div>'+
+    '<div class="row">'+mbCelda_('Almacén',m.almacen)+mbCelda_('Ubicación (rack · casilla)',m.ubic)+'</div>'+
     '<div class="row">'+mbCelda_('Clave',m.clave,'flex:1.2').replace('class="c"','class="c big"')+mbCelda_('Descripción',m.desc,'flex:2.6').replace('class="c"','class="c big"')+mbCelda_('Lote',m.lote,'flex:1.2').replace('class="c"','class="c big"')+'</div>';
   let medio;
   if(!kit){
@@ -5139,7 +5139,7 @@ function htmlMarbeteZebra_(m,kit,titulo){
     '<div class="zr"><div class="zc" style="flex:1.1"><i>Clave</i><b style="font-size:'+fsClave+';white-space:nowrap">'+(cl?escAttr(cl):'&nbsp;')+'</b></div><div class="zc" style="flex:1"><i>Lote</i><b style="font-size:12pt;white-space:nowrap">'+(m.lote?escAttr(m.lote):'&nbsp;')+'</b></div></div>'+
     '<div class="zr"><div class="zc" style="flex:1"><i>Descripción</i><b class="zd">'+(m.desc?escAttr(m.desc):'&nbsp;')+'</b></div></div>'+
     '<div class="zr"><div class="zc" style="flex:1"><i>Almacén</i><b>'+(m.almacen?escAttr(m.almacen):'&nbsp;')+'</b></div><div class="zc" style="flex:1.4"><i>Ubicación</i><b>'+(m.ubic?escAttr(m.ubic):'&nbsp;')+'</b></div><div class="zc" style="flex:.7"><i>Unidad</i><b>'+(m.unidad?escAttr(m.unidad):'&nbsp;')+'</b></div></div>'+
-    '<div class="zr zcond"><span>☐ Bueno</span><span>☐ Dañado</span><span>☐ Cuarentena</span><span>☐ Caducado</span></div>';
+    '';
   let cuerpo;
   if(!kit){
     cuerpo='<div class="ztab"><div class="ztr zth"><span class="n"></span><span>CANTIDAD</span><span>CONTÓ · FIRMA</span></div>'+
@@ -5203,16 +5203,11 @@ function abrirMarbetes(){
     '<div style="'+lb+'">Formato</div>'+
     '<label style="display:block;font-size:13px;margin:3px 0"><input type="radio" name="mb-fmt" value="carta" checked> Hoja carta · 3 por hoja (con talón)</label>'+
     '<label style="display:block;font-size:13px;margin:3px 0"><input type="radio" name="mb-fmt" value="zebra"> Etiqueta Zebra 104 × 75.8 mm</label>'+
-    '<div style="'+lb+'">Tipo</div>'+
-    '<label style="display:block;font-size:13px;margin:3px 0"><input type="radio" name="mb-tipo" value="simple" checked> Sencillo</label>'+
-    '<label style="display:block;font-size:13px;margin:3px 0"><input type="radio" name="mb-tipo" value="kit"> Con partes (juego: envase, tapa, canica…)</label>'+
-    '<div style="'+lb+'">Contenido</div>'+
-    '<label style="display:block;font-size:13px;margin:3px 0"><input type="radio" name="mb-cont" value="blanco" '+(sel.length?'':'checked')+'> En blanco</label>'+
-    '<label style="display:block;font-size:13px;margin:3px 0;'+(sel.length?'':'color:#aaa')+'"><input type="radio" name="mb-cont" value="sel" '+(sel.length?'checked':'disabled')+'> Llenar con lo seleccionado en Inventario ('+sel.length+' lote'+(sel.length===1?'':'s')+')</label>'+
+    '<input type="radio" name="mb-tipo" value="kit" checked hidden><input type="radio" name="mb-cont" value="blanco" checked hidden>'+
     '<div style="display:flex;gap:8px"><div style="flex:1"><div style="'+lb+'">Primer folio</div><input type="number" id="mb-ini" min="1" value="'+(ult+1)+'" style="'+inp+'"></div>'+
     '<div style="flex:1" id="mb-cant-wrap"><div style="'+lb+'">Cantidad (en blanco)</div><input type="number" id="mb-cant" min="1" max="500" value="30" style="'+inp+'"></div></div>'+
     '<div style="font-size:11px;color:#90A4AE;margin-top:4px">Último folio impreso en este equipo: '+(ult?folioMbTxt_(ult):'ninguno')+'</div>'+
-    '<div style="'+lb+'">Título</div><input type="text" id="mb-tit" value="INVENTARIO FÍSICO DICIEMBRE 2026" style="'+inp+'">'+
+    '<input type="hidden" id="mb-tit" value="INVENTARIO FÍSICO DICIEMBRE 2026">'+
     '<div id="mb-res" style="margin-top:12px;padding:9px 11px;border-radius:8px;background:#F5F5F5;font-size:12.5px;font-weight:700;color:#455A64"></div>'+
     '<div style="display:flex;gap:8px;margin-top:14px"><button id="mb-cancel" style="flex:1;padding:12px;border:1.5px solid #e2e2e2;border-radius:10px;font-size:13px;font-weight:700;background:#fff;cursor:pointer;color:#7a7a7a">Cancelar</button>'+
     '<button id="mb-ok" style="flex:2;padding:12px;border:none;border-radius:10px;font-size:13px;font-weight:700;background:#E8671A;color:#fff;cursor:pointer">🖨️ Imprimir marbetes</button></div></div>';
