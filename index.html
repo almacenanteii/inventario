@@ -617,6 +617,7 @@ header.h-dev{background:var(--tl)}
       <div id="inv-imprimir-menu" class="print-menu hidden">
         <button class="menu-item" onclick="imprimirFormatoConteoSel();cerrarMenusImprimir()">🖨️ Formato de conteo (clave seleccionada)</button>
         <button class="menu-item" id="btn-inv-etiquetas" onclick="imprimirEtiquetasConteoSel();cerrarMenusImprimir()">🏷️ Etiquetas de conteo (Zebra) de lo seleccionado</button>
+        <button class="menu-item" onclick="abrirMarbetes();cerrarMenusImprimir()">📋 Marbetes de inventario (carta / Zebra)</button>
         <button class="menu-item" onclick="imprimirClaveCompletaSel();cerrarMenusImprimir()">🖨️ Imprimir clave completa (lotes + ubicaciones)</button>
         <button class="menu-item" onclick="imprimirCaratulasLotesSel();cerrarMenusImprimir()">🖨️ Imprimir carátula(s) de lote(s) seleccionados</button>
         <button class="menu-item" onclick="imprimirBitacoraUbicaciones();cerrarMenusImprimir()">🖨️ Bitácora de ubicaciones</button>
@@ -5077,6 +5078,193 @@ function imprimirEtiquetasConteo_(lista){
   win.document.close();
   win.focus();
 }
+// ===== Marbetes de inventario físico (hoja carta 3 por hoja / etiqueta Zebra) =====
+// Dos formatos (carta y Zebra) x dos tipos (sencillo y con partes/juego). Se
+// pueden imprimir en blanco (rango de folios) o llenados con lo seleccionado
+// en Inventario. El folio es consecutivo; el último impreso se recuerda en
+// este equipo para proponer el siguiente.
+function folioMbTxt_(n){return String(n).padStart(4,'0');}
+function mbCelda_(lbl,val,estilo){
+  return '<div class="c"'+(estilo?' style="'+estilo+'"':'')+'><i>'+lbl+'</i><b>'+(val?escAttr(val):'&nbsp;')+'</b></div>';
+}
+// ---------- Hoja carta (3 por hoja) ----------
+function htmlMarbeteCarta_(m,kit,titulo){
+  const folio=folioMbTxt_(m.folio);
+  const cond='<div class="c" style="flex:1.3"><i>Condición</i><div class="cond">☐ Bueno &nbsp;☐ Dañado &nbsp;☐ Cuarentena &nbsp;☐ Caducado</div></div>';
+  const talon='<div class="talon"><div class="corte">TALÓN · se desprende y va a captura</div>'+
+    '<div class="tfolio">'+folio+'</div>'+
+    '<div class="tl"><i>Clave</i>'+escAttr(m.clave||'')+'</div><div class="tl"><i>Lote</i>'+escAttr(m.lote||'')+'</div>'+
+    '<div class="tl"><i>'+(kit?'Juegos completos':'Cantidad total')+'</i></div>'+
+    '<div class="tl"><i>Ubicación</i>'+escAttr(m.ubic||'')+'</div><div class="tl"><i>Contó (firma)</i></div></div>';
+  const cuerpoTop=
+    '<div class="top"><div class="tit">'+escAttr(titulo)+'<small>Laboratorios Anteii</small></div><div class="folio"><span>FOLIO</span><b>'+folio+'</b></div></div>'+
+    '<div class="row">'+mbCelda_('Almacén',m.almacen)+mbCelda_('Ubicación (rack · casilla)',m.ubic)+cond+'</div>'+
+    '<div class="row">'+mbCelda_('Clave',m.clave,'flex:1.2').replace('class="c"','class="c big"')+mbCelda_('Descripción',m.desc,'flex:2.6').replace('class="c"','class="c big"')+mbCelda_('Lote',m.lote,'flex:1.2').replace('class="c"','class="c big"')+'</div>';
+  let medio;
+  if(!kit){
+    medio='<div class="row">'+mbCelda_('Unidad',m.unidad,'flex:.6')+mbCelda_('Caducidad (si aplica)','','flex:.8')+'</div>'+
+      '<div class="cnt"><div class="ttl"><span>1er CONTEO<br><span class="sm">contador</span></span></div><div class="q"><i>Cajas × pzs/caja + sueltas</i></div><div class="p"><i>Cantidad total</i></div><div style="flex:1.4"><i>Contador · firma · fecha/hora</i></div></div>'+
+      '<div class="cnt"><div class="ttl"><span>2º CONTEO<br><span class="sm">verificador</span></span></div><div class="q"><i>Cajas × pzs/caja + sueltas</i></div><div class="p"><i>Cantidad total</i></div><div style="flex:1.4"><i>Verificador · firma · fecha/hora</i></div></div>';
+  }else{
+    const filas=[1,2,3].map(function(){return '<tr><td>&nbsp;</td><td style="width:11mm;text-align:center">1</td><td></td><td></td><td></td><td></td></tr>';}).join('');
+    medio='<table><tr><th style="width:34mm">Parte (envase, tapa, canica, acrílico…)</th><th style="width:11mm">Por juego</th><th>Lote de la parte</th><th>Cajas × pzs/caja + sueltas</th><th style="width:20mm">Cant. contada</th><th style="width:24mm">2º conteo</th></tr>'+filas+'</table>'+
+      '<div class="res"><div class="c"><i>Juegos completos (la menor de las partes)</i></div><div class="c"><i>Parte limitante</i></div><div class="c" style="flex:1.2"><i>Contador · firma · fecha/hora</i></div><div class="c" style="flex:1.2"><i>Verificador · firma · fecha/hora</i></div></div>';
+  }
+  const pie='<div class="pie"><div class="c" style="flex:2"><i>'+(kit?'Observaciones / partes sueltas sobrantes':'Observaciones')+'</i></div><div class="c" style="flex:1"><i>Capturó en SAI</i></div><div class="c" style="flex:.6"><i>Cancelado</i>☐</div></div>';
+  return '<div class="mb"><div class="cuerpo">'+cuerpoTop+medio+pie+'</div>'+talon+'</div>';
+}
+const MB_CSS_CARTA_='@page{size:letter portrait;margin:8mm}*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#000;margin:0;font-size:8.5pt}'+
+ '.hoja{page-break-after:always}.hoja:last-child{page-break-after:auto}'+
+ '.mb{display:flex;height:85mm;border:1.6px solid #000;margin-bottom:2mm;page-break-inside:avoid}'+
+ '.cuerpo{flex:1;padding:2.2mm 3mm;display:flex;flex-direction:column;gap:1.4mm;min-width:0}'+
+ '.talon{width:44mm;border-left:1.6px dashed #000;padding:2.2mm 2.6mm;display:flex;flex-direction:column;gap:1.6mm;font-size:8pt}'+
+ '.top{display:flex;justify-content:space-between;align-items:flex-start;gap:3mm}.tit{font-size:12pt;font-weight:bold;line-height:1.15}.tit small{display:block;font-size:7.5pt;font-weight:normal;color:#333}'+
+ '.folio{border:1.6px solid #000;border-radius:2mm;padding:1mm 3mm;text-align:center;line-height:1.1}.folio span{font-size:6.5pt;display:block}.folio b{font-size:17pt;letter-spacing:.5px}'+
+ '.row{display:flex;gap:2.5mm}.c{border:1px solid #000;padding:.6mm 1.4mm;min-height:8.2mm;flex:1;min-width:0}.c i{display:block;font-style:normal;font-size:6pt;color:#444;text-transform:uppercase;letter-spacing:.3px}'+
+ '.c b{font-size:10pt}.c.big b{font-size:12pt}'+
+ '.cnt{border:1px solid #000;display:flex}.cnt>div{padding:.6mm 1.4mm;border-right:1px solid #000;min-height:9.6mm}.cnt>div:last-child{border-right:none}.cnt i{display:block;font-style:normal;font-size:6pt;color:#444;text-transform:uppercase}'+
+ '.cnt .ttl{width:22mm;font-weight:bold;font-size:8pt;background:#eee;display:flex;align-items:center}.cnt .q{flex:1.4}.cnt .p{flex:1.6}.sm{font-size:6pt;font-weight:normal}'+
+ 'table{border-collapse:collapse;width:100%}th,td{border:1px solid #000;padding:.5mm 1.4mm;font-size:8pt;text-align:left}th{background:#eee;font-size:6.8pt;text-transform:uppercase}td{height:6.4mm}'+
+ '.res{display:flex;gap:2.5mm}.res .c{min-height:7mm}.cond{font-size:8pt;display:flex;gap:3mm;align-items:center;flex-wrap:wrap}'+
+ '.pie{display:flex;gap:2.5mm;font-size:7pt}.pie .c{min-height:7.6mm}'+
+ '.tfolio{text-align:center;font-weight:bold;font-size:24pt;border:1.6px solid #000;border-radius:2mm;padding:1mm 0;letter-spacing:1px}'+
+ '.tl{border-bottom:1px solid #000;min-height:8.4mm;font-size:8.5pt;font-weight:bold;display:flex;flex-direction:column;justify-content:flex-end}.tl i{font-style:normal;font-size:6pt;font-weight:normal;color:#444;text-transform:uppercase}'+
+ '.corte{font-size:6.5pt;color:#555;text-align:center}';
+// ---------- Etiqueta Zebra (104 x 75.8 mm) ----------
+function htmlMarbeteZebra_(m,kit,titulo){
+  const folio=folioMbTxt_(m.folio);
+  const cl=String(m.clave||'');
+  const fsClave=cl.length>17?'11pt':(cl.length>13?'13pt':'15pt');
+  const cabeza='<div class="zt"><span class="t">'+escAttr(titulo)+'</span><span class="f">'+folio+'</span></div>'+
+    '<div class="zr"><div class="zc" style="flex:1.1"><i>Clave</i><b style="font-size:'+fsClave+';white-space:nowrap">'+(cl?escAttr(cl):'&nbsp;')+'</b></div><div class="zc" style="flex:1"><i>Lote</i><b style="font-size:12pt;white-space:nowrap">'+(m.lote?escAttr(m.lote):'&nbsp;')+'</b></div></div>'+
+    '<div class="zr"><div class="zc" style="flex:1"><i>Descripción</i><b class="zd">'+(m.desc?escAttr(m.desc):'&nbsp;')+'</b></div></div>'+
+    '<div class="zr"><div class="zc" style="flex:1"><i>Almacén</i><b>'+(m.almacen?escAttr(m.almacen):'&nbsp;')+'</b></div><div class="zc" style="flex:1.4"><i>Ubicación</i><b>'+(m.ubic?escAttr(m.ubic):'&nbsp;')+'</b></div><div class="zc" style="flex:.7"><i>Unidad</i><b>'+(m.unidad?escAttr(m.unidad):'&nbsp;')+'</b></div></div>'+
+    '<div class="zr zcond"><span>☐ Bueno</span><span>☐ Dañado</span><span>☐ Cuarentena</span><span>☐ Caducado</span><span class="zcan">☐ Cancelado</span></div>';
+  let cuerpo;
+  if(!kit){
+    cuerpo='<div class="ztab"><div class="ztr zth"><span class="n"></span><span>CANTIDAD (cajas×pzs+sueltas)</span><span>CONTÓ · FIRMA</span><span>FECHA / HORA</span></div>'+
+      '<div class="ztr"><span class="n">1</span><span></span><span></span><span></span></div>'+
+      '<div class="ztr"><span class="n">2</span><span></span><span></span><span></span></div></div>';
+  }else{
+    const f=[1,2,3].map(function(){return '<div class="ztr"><span class="p"></span><span class="x">1</span><span></span><span></span><span></span></div>';}).join('');
+    cuerpo='<div class="ztab zk"><div class="ztr zth"><span class="p">PARTE</span><span class="x">x JGO</span><span>LOTE PARTE</span><span>1er CONTEO</span><span>2º CONTEO</span></div>'+f+
+      '<div class="ztr zres"><span class="p2">JUEGOS COMPLETOS (la menor):</span><span class="p3">PARTE LIMITANTE:</span></div>'+
+      '<div class="ztr zfirma"><span class="p2">Contó:</span><span class="p3">Verificó:</span></div></div>';
+  }
+  return '<div class="z"><div class="zm">'+cabeza+cuerpo+'</div></div>';
+}
+const MB_CSS_ZEBRA_='@page{size:104mm 75.8mm;margin:0}*{box-sizing:border-box;margin:0;padding:0}html,body{width:104mm;background:#fff}body{font-family:Arial,Helvetica,sans-serif;color:#000}'+
+ '.z{width:104mm;height:75.8mm;padding:1.2mm;page-break-after:always;overflow:hidden}.z:last-child{page-break-after:auto}'+
+ '.zm{height:100%;border:1.6pt solid #000;border-radius:2mm;display:flex;flex-direction:column;overflow:hidden}'+
+ '.zt{display:flex;justify-content:space-between;align-items:center;background:#000;color:#fff;padding:.7mm 2.5mm;font-weight:900}.zt .t{font-size:8.5pt;line-height:1.1}.zt .f{border:1.2pt solid #fff;padding:0 2mm;font-size:15pt}'+
+ '.zr{display:flex;border-bottom:1pt solid #000}.zc{border-right:1pt solid #000;padding:.4mm 1.5mm;min-width:0;overflow:hidden}.zc:last-child{border-right:none}'+
+ '.zc i{display:block;font-style:normal;font-size:5.6pt;font-weight:800;text-transform:uppercase;line-height:1.1}.zc b{display:block;font-size:9pt;line-height:1.1;min-height:3.2mm}'+
+ '.zd{font-size:8pt!important;max-height:7.2mm;overflow:hidden}'+
+ '.zcond{justify-content:space-around;align-items:center;font-size:7pt;font-weight:700;padding:.5mm 1mm}.zcan{border:1pt solid #000;padding:0 1mm}'+
+ '.ztab{flex:1;display:flex;flex-direction:column;margin:1mm 1.2mm 1.2mm;border:1.2pt solid #000;min-height:0}'+
+ '.ztr{flex:1;display:grid;grid-template-columns:7% 38% 31% 24%;border-top:1pt solid #000;min-height:0}.ztr:first-child{border-top:none}'+
+ '.ztr span{border-left:1pt solid #000;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden}.ztr span:first-child{border-left:none}'+
+ '.ztr .n{font-weight:900;font-size:10pt}.zth{flex:0 0 auto;background:#000;color:#fff;font-weight:800;font-size:6.2pt;line-height:1.05;min-height:5mm}.zth span{border-left-color:#fff;padding:.3mm .8mm}'+
+ '.zk .ztr{grid-template-columns:30% 9% 25% 18% 18%}.zk .zth{font-size:5.8pt}.zk .ztr .p{justify-content:flex-start}.zk .x{font-weight:900;font-size:8pt}'+
+ '.zk .zres,.zk .zfirma{grid-template-columns:55% 45%}.zk .zres{flex:0 0 auto;min-height:6.2mm}.zk .zfirma{flex:0 0 auto;min-height:6mm}.zk .p2,.zk .p3{justify-content:flex-start;padding-left:1mm;font-size:6.2pt;font-weight:800}';
+
+// Lotes seleccionados en Inventario (lotes sueltos + claves completas con existencia).
+function lotesSeleccionadosMb_(){
+  const ALL_A=window._ALL_A||[];
+  const vistos={},lista=[];
+  const agregar=function(p,l){
+    if(!l||l.esSoloDev)return;
+    const almU=(l.almacen||'').toUpperCase();
+    const k=p.clave+'|'+l.lote+'|'+almU;
+    if(vistos[k])return;vistos[k]=true;
+    lista.push({clave:p.clave,desc:p.desc||'',lote:l.lote,unidad:l.unidad||'',almacen:almU,ubic:ubicTexto_(p.clave,l.lote,almU)||''});
+  };
+  Array.from(invLoteSel).forEach(function(key){
+    try{const par=JSON.parse(key);const p=ALL_A.find(function(x){return x.clave===par[0];});if(!p)return;
+      agregar(p,p.lotes.find(function(x){return x.lote===par[1]&&(x.almacen||'').toUpperCase()===(par[2]||'');}));}catch(e){}
+  });
+  Array.from(invClaveSel).forEach(function(clave){
+    const p=ALL_A.find(function(x){return x.clave===clave;});if(!p)return;
+    p.lotes.forEach(function(l){if(Number(l.exist)>0)agregar(p,l);});
+  });
+  return lista;
+}
+function abrirMarbetes(){
+  const old=document.getElementById('mb-modal');if(old)old.remove();
+  const sel=lotesSeleccionadosMb_();
+  let ult=0;try{ult=parseInt(localStorage.getItem('mb_ult_folio')||'0',10)||0;}catch(e){}
+  const overlay=document.createElement('div');
+  overlay.id='mb-modal';
+  overlay.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:999;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto';
+  const inp='width:100%;padding:9px;border:1.5px solid #e2e2e2;border-radius:8px;font-size:14px';
+  const lb='font-size:11px;font-weight:700;color:#7a7a7a;margin:10px 0 3px';
+  overlay.innerHTML='<div style="background:#fff;border-radius:16px;padding:22px;width:100%;max-width:400px">'+
+    '<div style="font-size:15px;font-weight:800;color:#E8671A;margin-bottom:2px">📋 Marbetes de inventario</div>'+
+    '<div style="font-size:12px;color:#7a7a7a;margin-bottom:6px">Folio consecutivo para el inventario físico.</div>'+
+    '<div style="'+lb+'">Formato</div>'+
+    '<label style="display:block;font-size:13px;margin:3px 0"><input type="radio" name="mb-fmt" value="carta" checked> Hoja carta · 3 por hoja (con talón)</label>'+
+    '<label style="display:block;font-size:13px;margin:3px 0"><input type="radio" name="mb-fmt" value="zebra"> Etiqueta Zebra 104 × 75.8 mm</label>'+
+    '<div style="'+lb+'">Tipo</div>'+
+    '<label style="display:block;font-size:13px;margin:3px 0"><input type="radio" name="mb-tipo" value="simple" checked> Sencillo</label>'+
+    '<label style="display:block;font-size:13px;margin:3px 0"><input type="radio" name="mb-tipo" value="kit"> Con partes (juego: envase, tapa, canica…)</label>'+
+    '<div style="'+lb+'">Contenido</div>'+
+    '<label style="display:block;font-size:13px;margin:3px 0"><input type="radio" name="mb-cont" value="blanco" '+(sel.length?'':'checked')+'> En blanco</label>'+
+    '<label style="display:block;font-size:13px;margin:3px 0;'+(sel.length?'':'color:#aaa')+'"><input type="radio" name="mb-cont" value="sel" '+(sel.length?'checked':'disabled')+'> Llenar con lo seleccionado en Inventario ('+sel.length+' lote'+(sel.length===1?'':'s')+')</label>'+
+    '<div style="display:flex;gap:8px"><div style="flex:1"><div style="'+lb+'">Primer folio</div><input type="number" id="mb-ini" min="1" value="'+(ult+1)+'" style="'+inp+'"></div>'+
+    '<div style="flex:1" id="mb-cant-wrap"><div style="'+lb+'">Cantidad (en blanco)</div><input type="number" id="mb-cant" min="1" max="500" value="30" style="'+inp+'"></div></div>'+
+    '<div style="font-size:11px;color:#90A4AE;margin-top:4px">Último folio impreso en este equipo: '+(ult?folioMbTxt_(ult):'ninguno')+'</div>'+
+    '<div style="'+lb+'">Título</div><input type="text" id="mb-tit" value="INVENTARIO FÍSICO DICIEMBRE 2026" style="'+inp+'">'+
+    '<div id="mb-res" style="margin-top:12px;padding:9px 11px;border-radius:8px;background:#F5F5F5;font-size:12.5px;font-weight:700;color:#455A64"></div>'+
+    '<div style="display:flex;gap:8px;margin-top:14px"><button id="mb-cancel" style="flex:1;padding:12px;border:1.5px solid #e2e2e2;border-radius:10px;font-size:13px;font-weight:700;background:#fff;cursor:pointer;color:#7a7a7a">Cancelar</button>'+
+    '<button id="mb-ok" style="flex:2;padding:12px;border:none;border-radius:10px;font-size:13px;font-weight:700;background:#E8671A;color:#fff;cursor:pointer">🖨️ Imprimir marbetes</button></div></div>';
+  document.body.appendChild(overlay);
+  const q=function(n){return overlay.querySelector('input[name="'+n+'"]:checked').value;};
+  const total=function(){return q('mb-cont')==='sel'?sel.length:(parseInt(overlay.querySelector('#mb-cant').value,10)||0);};
+  const refrescar=function(){
+    overlay.querySelector('#mb-cant-wrap').style.display=q('mb-cont')==='sel'?'none':'block';
+    const n=total(),ini=parseInt(overlay.querySelector('#mb-ini').value,10)||0;
+    const ok=overlay.querySelector('#mb-ok');
+    const valido=n>0&&ini>0&&n<=500;
+    ok.disabled=!valido;ok.style.opacity=valido?'1':'.45';
+    const hojas=q('mb-fmt')==='carta'?' · '+Math.ceil(n/3)+' hoja'+(Math.ceil(n/3)===1?'':'s'):' · '+n+' etiqueta'+(n===1?'':'s');
+    overlay.querySelector('#mb-res').textContent=valido?('Folios '+folioMbTxt_(ini)+' al '+folioMbTxt_(ini+n-1)+' ('+n+' marbete'+(n===1?'':'s')+')'+hojas):(n>500?'Máximo 500 por impresión':'Revisa folio y cantidad');
+  };
+  overlay.querySelectorAll('input').forEach(function(i){i.addEventListener('input',refrescar);i.addEventListener('change',refrescar);});
+  overlay.querySelector('#mb-cancel').onclick=function(){overlay.remove();};
+  overlay.querySelector('#mb-ok').onclick=function(){
+    const n=total(),ini=parseInt(overlay.querySelector('#mb-ini').value,10);
+    const datos=[];
+    for(let i=0;i<n;i++){
+      const base=q('mb-cont')==='sel'?sel[i]:{};
+      datos.push(Object.assign({},base,{folio:ini+i}));
+    }
+    imprimirMarbetes_(datos,q('mb-fmt'),q('mb-tipo')==='kit',overlay.querySelector('#mb-tit').value.trim()||'INVENTARIO FÍSICO');
+    try{localStorage.setItem('mb_ult_folio',String(ini+n-1));}catch(e){}
+    overlay.remove();
+  };
+  refrescar();
+}
+function htmlDocMarbetes_(datos,formato,kit,titulo){
+  const esCarta=formato==='carta';
+  let cuerpo='';
+  if(esCarta){
+    for(let i=0;i<datos.length;i+=3){
+      cuerpo+='<div class="hoja">'+datos.slice(i,i+3).map(function(m){return htmlMarbeteCarta_(m,kit,titulo);}).join('')+'</div>';
+    }
+  }else{
+    cuerpo=datos.map(function(m){return htmlMarbeteZebra_(m,kit,titulo);}).join('');
+  }
+  return '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Marbetes de inventario</title><!--PG_NUM_OFF--><style>'+(esCarta?MB_CSS_CARTA_:MB_CSS_ZEBRA_)+'</style></head><body>'+cuerpo+'<script>window.onload=function(){window.print();}<\/script></body></html>';
+}
+function imprimirMarbetes_(datos,formato,kit,titulo){
+  if(!datos.length){alert('No hay marbetes para imprimir.');return;}
+  const win=window.open('','_blank');
+  if(!win||!win.document){alert('No se pudo abrir la impresión. Permite ventanas emergentes para este sitio e inténtalo de nuevo.');return;}
+  win.document.write(htmlDocMarbetes_(datos,formato,kit,titulo));
+  win.document.close();
+  win.focus();
+}
+
 // Botón "🏷️ Etiqueta" de cada lote (contado o no).
 function imprimirEtiquetaConteo(el){
   const d=datosEtiquetaConteo_(el.dataset.clave,el.dataset.lote);
