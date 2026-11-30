@@ -5108,7 +5108,7 @@ function htmlMarbeteCarta_(m,kit,titulo){
   }else{
     const filas=[1,2,3].map(function(){return '<tr><td>&nbsp;</td><td></td></tr>';}).join('');
     medio='<table><tr><th style="width:70%">Parte (envase, tapa, canica, acrílico…)</th><th>Cant. contada</th></tr>'+filas+'</table>'+
-      '<div class="res"><div class="c"><i>Contador · firma</i></div><div class="c"><i>Verificador · firma</i></div></div>';
+      '<div class="res"><div class="c" style="flex:1.2"><i>Contador · firma</i></div><div class="c" style="flex:1.2"><i>Verificador · firma</i></div><div class="c" style="flex:.8"><i>Piezas</i></div></div>';
   }
   const pie='<div class="pie"><div class="c" style="flex:1"><i>Observaciones</i></div></div>';
   return '<div class="mb"><div class="cuerpo">'+cuerpoTop+medio+pie+'</div>'+talon+'</div>';
