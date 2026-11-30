@@ -5092,10 +5092,10 @@ function htmlMarbeteCarta_(m,kit,titulo){
   const folio=folioMbTxt_(m.folio);
   const cond='<div class="c" style="flex:1.3"><i>Condición</i><div class="cond">☐ Bueno &nbsp;☐ Dañado &nbsp;☐ Cuarentena &nbsp;☐ Caducado</div></div>';
   const talon='<div class="talon">'+
-    '<div class="tfolio">'+folio+'</div>'+
-    '<div class="tl"><i>Clave</i>'+escAttr(m.clave||'')+'</div><div class="tl"><i>Lote</i>'+escAttr(m.lote||'')+'</div>'+
+    '<div class="thead"><div class="ttit">'+escAttr(titulo)+'<small>Comprobante de conteo · Laboratorios Anteii</small></div><div class="tfolio">'+folio+'</div></div>'+
+    '<div class="tfilas"><div class="tl"><i>Clave</i>'+escAttr(m.clave||'')+'</div><div class="tl"><i>Lote</i>'+escAttr(m.lote||'')+'</div>'+
     '<div class="tl"><i>Piezas</i></div>'+
-    '<div class="tl"><i>Ubicación</i>'+escAttr(m.ubic||'')+'</div><div class="tl"><i>Contó (firma)</i></div></div>';
+    '<div class="tl"><i>Ubicación</i>'+escAttr(m.ubic||'')+'</div><div class="tl"><i>Contó (firma)</i></div></div></div>';
   const cuerpoTop=
     '<div class="top"><div class="tit">'+escAttr(titulo)+'<small>Laboratorios Anteii</small></div><div class="folio"><span>FOLIO</span><b>'+folio+'</b></div></div>'+
     '<div class="row">'+mbCelda_('Almacén',m.almacen)+mbCelda_('Ubicación (rack · casilla)',m.ubic)+'</div>'+
@@ -5106,29 +5106,29 @@ function htmlMarbeteCarta_(m,kit,titulo){
       '<div class="cnt"><div class="ttl"><span>1er CONTEO<br><span class="sm">contador</span></span></div><div class="p"><i>Cantidad</i></div><div style="flex:1.4"><i>Contador · firma</i></div></div>'+
       '<div class="cnt"><div class="ttl"><span>2º CONTEO<br><span class="sm">verificador</span></span></div><div class="p"><i>Cantidad</i></div><div style="flex:1.4"><i>Verificador · firma</i></div></div>';
   }else{
-    const filas=[1,2,3].map(function(){return '<tr><td>&nbsp;</td><td></td><td></td></tr>';}).join('');
-    medio='<table><tr><th style="width:55%">Parte (envase, tapa, canica, acrílico…)</th><th>Cant. contada</th><th>2º conteo</th></tr>'+filas+'</table>'+
+    const filas=[1,2,3].map(function(){return '<tr><td>&nbsp;</td><td></td></tr>';}).join('');
+    medio='<table><tr><th style="width:70%">Parte (envase, tapa, canica, acrílico…)</th><th>Cant. contada</th></tr>'+filas+'</table>'+
       '<div class="res"><div class="c"><i>Contador · firma</i></div><div class="c"><i>Verificador · firma</i></div></div>';
   }
-  const pie='<div class="pie"><div class="c" style="flex:2"><i>Observaciones</i></div><div class="c" style="flex:1"><i>Capturó en SAI</i></div></div>';
+  const pie='<div class="pie"><div class="c" style="flex:1"><i>Observaciones</i></div></div>';
   return '<div class="mb"><div class="cuerpo">'+cuerpoTop+medio+pie+'</div>'+talon+'</div>';
 }
 const MB_CSS_CARTA_='@page{size:letter portrait;margin:8mm}*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#000;margin:0;font-size:8.5pt}'+
  '.hoja{page-break-after:always}.hoja:last-child{page-break-after:auto}'+
  '.mb{display:flex;flex-direction:column;overflow:hidden;height:128mm;border:1.6px solid #000;margin-bottom:3mm;page-break-inside:avoid}'+
  '.cuerpo{flex:1;padding:2.4mm 4mm;display:flex;flex-direction:column;gap:1.8mm;min-width:0}'+
- '.talon{border-top:1.6px dashed #000;padding:2.2mm 4mm 2.4mm;display:flex;flex-direction:row;align-items:flex-end;gap:3mm;font-size:8pt}.talon .tl{flex:1}'+
+ '.talon{border-top:1.6px dashed #000;padding:2.4mm 4mm 2.6mm;display:flex;flex-direction:column;gap:2mm;font-size:8pt}.talon .tl{flex:1}.thead{display:flex;justify-content:space-between;align-items:center}.ttit{font-size:13pt;font-weight:bold;line-height:1.15}.ttit small{display:block;font-size:8pt;font-weight:normal;color:#333}.tfilas{display:flex;align-items:flex-end;gap:4mm}'+
  '.top{display:flex;justify-content:space-between;align-items:flex-start;gap:3mm}.tit{font-size:15pt;font-weight:bold;line-height:1.15}.tit small{display:block;font-size:7.5pt;font-weight:normal;color:#333}'+
  '.folio{border:1.6px solid #000;border-radius:2mm;padding:1mm 3mm;text-align:center;line-height:1.1}.folio span{font-size:6.5pt;display:block}.folio b{font-size:22pt;letter-spacing:.5px}'+
- '.row{display:flex;gap:2.5mm}.c{border:1px solid #000;padding:.6mm 1.4mm;min-height:10mm;flex:1;min-width:0}.c i{display:block;font-style:normal;font-size:7pt;color:#444;text-transform:uppercase;letter-spacing:.3px}'+
+ '.row{display:flex;gap:2.5mm}.c{border:1px solid #000;padding:.6mm 1.4mm;min-height:9mm;flex:1;min-width:0}.c i{display:block;font-style:normal;font-size:7pt;color:#444;text-transform:uppercase;letter-spacing:.3px}'+
  '.c b{font-size:12pt}.c.big b{font-size:14pt}'+
  '.cnt{border:1px solid #000;display:flex}.cnt>div{padding:.6mm 1.4mm;border-right:1px solid #000;min-height:9.6mm}.cnt>div:last-child{border-right:none}.cnt i{display:block;font-style:normal;font-size:6pt;color:#444;text-transform:uppercase}'+
  '.cnt .ttl{width:22mm;font-weight:bold;font-size:8pt;background:#eee;display:flex;align-items:center}.cnt .q{flex:1.4}.cnt .p{flex:1.6}.sm{font-size:6pt;font-weight:normal}'+
- 'table{border-collapse:collapse;width:100%}th,td{border:1px solid #000;padding:.5mm 1.4mm;font-size:8pt;text-align:left}th{background:#eee;font-size:8pt;text-transform:uppercase}td{height:10mm}'+
- '.res{display:flex;gap:2.5mm}.res .c{min-height:11mm}.cond{font-size:8pt;display:flex;gap:3mm;align-items:center;flex-wrap:wrap}'+
- '.pie{display:flex;gap:2.5mm;font-size:7pt}.pie .c{min-height:11mm}'+
+ 'table{border-collapse:collapse;width:100%}th,td{border:1px solid #000;padding:.5mm 1.4mm;font-size:8pt;text-align:left}th{background:#eee;font-size:8pt;text-transform:uppercase}td{height:7mm}'+
+ '.res{display:flex;gap:2.5mm}.res .c{min-height:9mm}.cond{font-size:8pt;display:flex;gap:3mm;align-items:center;flex-wrap:wrap}'+
+ '.pie{display:flex;gap:2.5mm;font-size:7pt}.pie .c{min-height:9mm}'+
  '.tfolio{text-align:center;font-weight:bold;font-size:22pt;border:1.6px solid #000;border-radius:2mm;padding:1mm 3mm;letter-spacing:1px}'+
- '.tl{border-bottom:1px solid #000;min-height:11mm;font-size:10pt;font-weight:bold;display:flex;flex-direction:column;justify-content:flex-end}.tl i{font-style:normal;font-size:6pt;font-weight:normal;color:#444;text-transform:uppercase}'+
+ '.tl{border-bottom:1px solid #000;min-height:12mm;font-size:11pt;font-weight:bold;display:flex;flex-direction:column;justify-content:flex-end}.tl i{font-style:normal;font-size:6pt;font-weight:normal;color:#444;text-transform:uppercase}'+
  '.corte{font-size:6.5pt;color:#555;text-align:center}';
 // ---------- Etiqueta Zebra (104 x 75.8 mm) ----------
 function htmlMarbeteZebra_(m,kit,titulo){
@@ -5146,8 +5146,8 @@ function htmlMarbeteZebra_(m,kit,titulo){
       '<div class="ztr"><span class="n">1</span><span></span><span></span></div>'+
       '<div class="ztr"><span class="n">2</span><span></span><span></span></div></div>';
   }else{
-    const f=[1,2,3].map(function(){return '<div class="ztr"><span class="p"></span><span></span><span></span></div>';}).join('');
-    cuerpo='<div class="ztab zk"><div class="ztr zth"><span class="p">PARTE</span><span>1er CONTEO</span><span>2º CONTEO</span></div>'+f+
+    const f=[1,2,3].map(function(){return '<div class="ztr"><span class="p"></span><span></span></div>';}).join('');
+    cuerpo='<div class="ztab zk"><div class="ztr zth"><span class="p">PARTE</span><span>CANTIDAD CONTADA</span></div>'+f+
       '<div class="ztr zfirma"><span class="p2">Contó:</span><span class="p3">Verificó:</span></div></div>';
   }
   return '<div class="z"><div class="zm">'+cabeza+cuerpo+'</div></div>';
@@ -5164,7 +5164,7 @@ const MB_CSS_ZEBRA_='@page{size:104mm 75.8mm;margin:0}*{box-sizing:border-box;ma
  '.ztr{flex:1;display:grid;grid-template-columns:9% 45% 46%;border-top:1pt solid #000;min-height:0}.ztr:first-child{border-top:none}'+
  '.ztr span{border-left:1pt solid #000;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden}.ztr span:first-child{border-left:none}'+
  '.ztr .n{font-weight:900;font-size:10pt}.zth{flex:0 0 auto;background:#000;color:#fff;font-weight:800;font-size:6.2pt;line-height:1.05;min-height:5mm}.zth span{border-left-color:#fff;padding:.3mm .8mm}'+
- '.zk .ztr{grid-template-columns:44% 28% 28%}.zk .zth{font-size:6.2pt}.zk .ztr .p{justify-content:flex-start}'+
+ '.zk .ztr{grid-template-columns:62% 38%}.zk .zth{font-size:6.2pt}.zk .ztr .p{justify-content:flex-start}'+
  '.zk .zfirma{grid-template-columns:50% 50%;flex:0 0 auto;min-height:7mm}.zk .p2,.zk .p3{justify-content:flex-start;padding-left:1mm;font-size:6.2pt;font-weight:800}';
 
 // Lotes seleccionados en Inventario (lotes sueltos + claves completas con existencia).
