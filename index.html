@@ -412,43 +412,66 @@ header.h-ent{background:#00838F}
 .ent-est.sin{background:#FFF3E0;color:#E65100}
 .ent-est.noinv{background:#ECEFF1;color:#546E7A}
 .lot-ent{font-size:10.5px;font-weight:700;color:#00695C;background:#E0F2F1;border-radius:6px;padding:2px 7px;display:inline-block;margin:3px 0}
-/* ===== Cierre 2026 ===== */
+/* ===== Cierre 2026 (pensado para laptop) ===== */
 header.h-cie{background:#5E35B1}
 .nav-btn.a-cie{color:#5E35B1}
 .chip.a-cie{background:#fff;color:#5E35B1}
-.cie-form{background:#fff;border-radius:14px;padding:14px;margin:10px 0;box-shadow:0 1px 4px rgba(0,0,0,.08)}
-.cie-row{display:flex;gap:10px;margin-bottom:10px}
-.cie-f label{display:block;font-size:11.5px;font-weight:700;color:#666;margin-bottom:3px}
-.cie-f input,.cie-f select,.cie-prow input,.cie-bar input,.cie-bar select{width:100%;padding:11px;border:1.5px solid #e2e2e2;border-radius:10px;font-size:15px;background:#fff;box-sizing:border-box}
+#list-cie{max-width:1400px;margin:0 auto;padding:14px 18px}
+#kpis-cie{max-width:1400px;margin:0 auto;grid-template-columns:repeat(5,1fr)}
+.cie-wrap{display:grid;grid-template-columns:minmax(440px,560px) 1fr;gap:20px;align-items:start}
+.cie-form{background:#fff;border-radius:14px;padding:18px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.cie-row{display:flex;gap:12px;margin-bottom:12px}
+.cie-f label{display:block;font-size:12px;font-weight:700;color:#666;margin-bottom:4px}
+.cie-f input,.cie-f select,.cie-prow input,.cie-bar input,.cie-bar select{width:100%;padding:10px 12px;border:1.5px solid #e2e2e2;border-radius:10px;font-size:15px;background:#fff;box-sizing:border-box}
+.cie-f input:focus,.cie-f select:focus,.cie-prow input:focus{outline:none;border-color:#5E35B1;box-shadow:0 0 0 3px rgba(94,53,177,.15)}
+.cie-ub{font-size:20px!important;font-weight:800;font-family:monospace;letter-spacing:1px}
 .cie-big{font-size:22px!important;font-weight:800;text-align:center}
-.cie-desc{font-size:12.5px;color:#444;margin:-4px 0 8px}
-.cie-info{font-size:12.5px;color:#444;background:#EDE7F6;border-radius:8px;padding:8px 10px;margin:-4px 0 10px}
+.cie-desc{font-size:13px;color:#444;margin:-4px 0 8px;min-height:4px}
+.cie-info{font-size:13px;color:#444;background:#EDE7F6;border-radius:8px;padding:8px 10px;margin:0 0 10px}
 .cie-info:empty{display:none}
-.cie-chk{display:block;font-size:13px;margin:4px 0 10px}
+.cie-chk{display:block;font-size:13px;margin:4px 0 10px;cursor:pointer}
 .cie-prow input:first-child{flex:2}.cie-prow input:last-child{flex:1}
 .cie-mini{border:1.5px solid #5E35B1;background:#fff;color:#5E35B1;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer}
-.cie-save{width:100%;padding:14px;border:none;border-radius:12px;background:#5E35B1;color:#fff;font-size:16px;font-weight:800;cursor:pointer;margin-top:6px}
-.cie-msg{font-size:12.5px;font-weight:700;margin-top:10px;min-height:16px}
-.cie-warn{background:#FFF3E0;border:1px solid #FFCC80;border-radius:10px;padding:9px 11px;font-size:12.5px;color:#5D4037;margin:8px 0}
-.cie-warn a{color:#5E35B1;font-weight:800;text-decoration:underline;cursor:pointer}
-.cie-bar{display:flex;gap:8px;margin:10px 0;align-items:center}
-.cie-bar select{flex:0 0 42%}.cie-bar button{flex:none}
-.cie-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-.cie-chip{font-size:12px;font-weight:700;padding:6px 11px;border-radius:20px;background:#fff;border:1.5px solid #e2e2e2;color:#666;cursor:pointer}
+.cie-save{flex:1.4;padding:13px;border:none;border-radius:12px;background:#5E35B1;color:#fff;font-size:15px;font-weight:800;cursor:pointer}
+.cie-save:hover{background:#4527A0}
+.cie-save2{flex:1;background:#fff;color:#5E35B1;border:2px solid #5E35B1}
+.cie-save2:hover{background:#EDE7F6}
+.cie-msg{font-size:13px;font-weight:700;margin-top:10px;min-height:16px}
+.cie-warn{background:#FFF3E0;border:1px solid #FFCC80;border-radius:10px;padding:9px 12px;font-size:13px;color:#5D4037;margin:8px 0}
+.cie-warn a,.cie-lnk{color:#5E35B1;font-weight:800;text-decoration:underline;cursor:pointer}
+.cie-panel{background:#fff;border-radius:14px;padding:18px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.cie-ph{font-size:15px;font-weight:800;color:#4527A0;margin-bottom:6px}
+.cie-ok-tag{font-size:11px;font-weight:800;background:#E3F2FD;color:#1565C0;border-radius:6px;padding:2px 8px;margin-left:6px}
+.cie-sub{font-size:12.5px;color:#666;margin:4px 0}
+.cie-esp{font-size:13px;background:#FFF8E1;border:1px dashed #FFB300;border-radius:6px;padding:4px 8px;margin:3px 0;font-family:monospace}
+.cie-mini-row{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #eee;font-size:13px}
+.cie-mini-row .cie-mini-pz{margin-left:auto;font-weight:800}
+.cie-mini-row a{color:#5E35B1;cursor:pointer;font-size:12px;text-decoration:underline}
+.cie-bar{display:flex;gap:10px;margin:0 0 10px;align-items:center}
+.cie-bar select{flex:0 0 240px}.cie-bar input{flex:1}.cie-bar button{flex:none}
+.cie-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.cie-chip{font-size:13px;font-weight:700;padding:7px 14px;border-radius:20px;background:#fff;border:1.5px solid #e2e2e2;color:#666;cursor:pointer}
 .cie-chip.on{background:#5E35B1;border-color:#5E35B1;color:#fff}
-.cie-card{background:#fff;border-radius:12px;padding:11px 13px;margin-bottom:8px;border-left:5px solid #bbb;box-shadow:0 1px 3px rgba(0,0,0,.07)}
-.cie-card.dif{border-left-color:#C62828}.cie-card.sin{border-left-color:#E65100}.cie-card.nosai{border-left-color:#546E7A}.cie-card.ok{border-left-color:#2E7D32}
-.cie-c1{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.cie-clv{font-family:monospace;font-weight:800;font-size:13px;color:#E8671A}
-.cie-tag{font-size:10.5px;font-weight:800;border-radius:6px;padding:2px 8px}
+.cie-tbl{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.08);font-size:13px}
+.cie-tbl th{background:#EDE7F6;color:#4527A0;font-size:11.5px;text-transform:uppercase;letter-spacing:.3px;text-align:left;padding:9px 10px;position:sticky;top:0}
+.cie-tbl td{padding:8px 10px;border-top:1px solid #eee;vertical-align:top}
+.cie-tbl .n{text-align:right;font-variant-numeric:tabular-nums}
+.cie-tbl .mono{font-family:monospace;font-weight:700}
+.cie-tbl .sm{font-size:11.5px;color:#666}
+.cie-tbl tr.sel td{background:#F3E5F5}
+.cie-tbl tr.r-dif .dd{color:#C62828;font-weight:800}
+.cie-tbl tr.r-dif{background:#FFF8F8}
+.cie-tag{font-size:11px;font-weight:800;border-radius:6px;padding:2px 8px;white-space:nowrap}
 .cie-tag.dif{background:#FFEBEE;color:#C62828}.cie-tag.sin{background:#FFF3E0;color:#E65100}.cie-tag.nosai{background:#ECEFF1;color:#546E7A}.cie-tag.ok{background:#E8F5E9;color:#2E7D32}
-.cie-c2{font-size:12.5px;font-weight:600;margin:2px 0}.cie-c3{font-size:11.5px;color:#666;margin-top:2px}
-.cie-nums{display:flex;gap:8px;margin:7px 0 3px}.cie-nums div{flex:1;background:#F5F5F5;border-radius:8px;padding:6px 8px;text-align:center}
-.cie-nums i{display:block;font-style:normal;font-size:10px;color:#777;text-transform:uppercase}.cie-nums b{font-size:15px}
-.cie-card.dif .cie-d b{color:#C62828}
+.cie-clv{font-family:monospace;font-weight:800;font-size:13px;color:#E8671A}
 .cie-vacio{text-align:center;color:#999;padding:24px;font-size:13px}
-.cie-fol-kpis{display:flex;gap:8px;margin:10px 0}.cie-fol-kpis div{flex:1;background:#fff;border-radius:10px;padding:10px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.07)}
-.cie-fol-kpis b{display:block;font-size:17px}.cie-fol-kpis span{font-size:10.5px;color:#777}
+.cie-fol-kpis{display:flex;gap:12px;margin:0 0 12px}.cie-fol-kpis div{flex:1;background:#fff;border-radius:10px;padding:12px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+.cie-fol-kpis b{display:block;font-size:20px}.cie-fol-kpis span{font-size:11.5px;color:#777}
+.cie-prog{height:8px;background:#eee;border-radius:5px;overflow:hidden;min-width:120px}.cie-prog div{height:100%;background:#5E35B1}
+.cie-chipsub{display:flex;flex-wrap:wrap;gap:6px}
+.cie-cas{font-family:monospace;font-weight:800;font-size:12.5px;background:#FFF3E0;color:#E65100;border:1px solid #FFE0B2;border-radius:7px;padding:5px 9px;cursor:pointer}
+.cie-cas:hover{background:#FFE0B2}
+@media (max-width:900px){.cie-wrap{grid-template-columns:1fr}#kpis-cie{grid-template-columns:repeat(2,1fr)}.cie-tbl{display:block;overflow-x:auto}}
 /* ===== Ubicaciones tab ===== */
 header.h-ubi{background:#6D4C41}
 .nav-btn.a-ubi{color:#6D4C41}
@@ -969,6 +992,7 @@ header.h-dev{background:var(--tl)}
   <div class="update-bar">Inventario físico de fin de año · marbetes vs SAI</div>
   <div class="filters" id="fi-cie">
     <div class="chip a-cie active" data-sub="cap" onclick="cieSetSub_('cap')">✍️ Captura</div>
+    <div class="chip" data-sub="ubi" onclick="cieSetSub_('ubi')">📍 Ubicaciones</div>
     <div class="chip" data-sub="dif" onclick="cieSetSub_('dif')">⚖️ Diferencias</div>
     <div class="chip" data-sub="fol" onclick="cieSetSub_('fol')">🔢 Folios</div>
   </div>
@@ -1863,7 +1887,7 @@ function switchTab(t){
   else if(t==='dev')loadDevoluciones();
   else if(t==='ubi')renderUbi();
   else if(t==='ent'){renderEnt();if(!entLoaded)cargarEntradas_();}
-  else if(t==='cie'){renderCie();cargarConteoFis_();if(!personasLista.length)cargarPersonas_().then(function(){if(tab==='cie'&&cieSub==='cap'&&!(document.getElementById('cie-clave')||{}).value)renderCie();});}
+  else if(t==='cie'){renderCie();cargarConteoFis_();cargarContadasUbic_();}
 }
 
 
@@ -2282,25 +2306,30 @@ function verUbicacionesHuerfanas(){
   document.body.appendChild(overlay);
 }
 
-// ===== Pestaña "Cierre 2026": captura de marbetes + diferencias contra SAI =====
-// Cada marbete (folio) se captura una vez y se guarda en la hoja ConteoFisico
-// del Sheet. Diferencias = piezas contadas (suma de folios) vs la existencia
-// que hoy trae el SAI (_ALL_A), por clave + lote + almacén.
+// ===== Pestaña "Cierre 2026": captura de marbetes por ubicación + diferencias contra SAI =====
+// Se cuenta UBICACIÓN por ubicación (no por clave): en cada casilla puede haber
+// varios marbetes (folios) de distintas claves/lotes. Cada folio se guarda en la
+// hoja ConteoFisico del Sheet. La cantidad real de una clave/lote se conoce hasta
+// terminar todas las ubicaciones: Diferencias = suma de folios vs existencia SAI
+// (_ALL_A) por clave + lote + almacén.
+// Diseñada para laptop (dos columnas, Enter pasa al siguiente campo).
 const CIE_ALMS=['EYEJAL','40EYE','PANALAB','40PT','PTJAL','PTFGUAD','REPROJAL'];
 let conteoFis=[];
 let cieLoaded=false;
-let cieSub='cap';          // cap | dif | fol
+let cieSub='cap';          // cap | ubi | dif | fol
 let cieAlm='EYEJAL';       // almacén en Diferencias ('TODOS' = todos)
 let cieFiltro='TODAS';     // TODAS | DIF | SIN | NOSAI | OK
+let cieUbRack='';          // filtro de rack en la vista Ubicaciones
 let sCie='';
 let cieOpt_={};            // folio -> {row,t}  guardados que el servidor aún no devuelve
 let cieDel_={};            // folio -> t        borrados que el servidor aún no refleja
 let cieForm_={folio:'',almacen:'EYEJAL',ubic:'',clave:'',lote:'',piezas:'',partes:[],esJuego:false,contador:'',verif:''};
-try{const g=JSON.parse(localStorage.getItem('cie_form')||'{}');['almacen','contador','verif'].forEach(function(k){if(g[k])cieForm_[k]=g[k];});if(g.folio)cieForm_.folio=String(g.folio);}catch(e){}
+try{const g=JSON.parse(localStorage.getItem('cie_form')||'{}');if(g.almacen)cieForm_.almacen=g.almacen;if(g.folio)cieForm_.folio=String(g.folio);if(g.ubic)cieForm_.ubic=g.ubic;}catch(e){}
 
 function cieNorm_(s){return String(s==null?'':s).trim().toUpperCase();}
 function cieAlmNorm_(s){return String(s||'').replace(/\s+/g,'').toUpperCase();}
 function cieKey_(clave,lote,alm){return cieNorm_(clave)+'|'+cieNorm_(lote)+'|'+cieAlmNorm_(alm);}
+function ciePz_(n){return String(n).padStart(4,'0');}
 
 async function cargarConteoFis_(){
   try{
@@ -2321,7 +2350,9 @@ async function cargarConteoFis_(){
       cieLoaded=true;
     }
   }catch(e){console.warn('No se pudo cargar el conteo físico:',e);}
-  if(tab==='cie'&&cieSub!=='cap')renderCie();
+  if(tab==='cie'){
+    if(cieSub==='cap')cieRefrescarPanel_();else renderCie();
+  }
 }
 
 // ---- SAI: existencia por clave+lote+almacén ----
@@ -2388,49 +2419,58 @@ function renderCie(){
   });
   const list=document.getElementById('list-cie');if(!list)return;
   const kp=document.getElementById('kpis-cie');
-  if(cieSub==='cap'){if(kp)kp.classList.add('hidden');renderCieCaptura_(list);}
-  else if(cieSub==='dif'){renderCieDif_(list);}
-  else{renderCieFolios_(list);}
+  if(cieSub!=='dif'&&kp)kp.classList.add('hidden');
+  if(cieSub==='cap')renderCieCaptura_(list);
+  else if(cieSub==='ubi')renderCieUbic_(list);
+  else if(cieSub==='dif')renderCieDif_(list);
+  else renderCieFolios_(list);
 }
-function cieSetSub_(s){cieSub=s;renderCie();}
+function cieSetSub_(s){if(cieSub==='cap')cieLeerForm_();cieSub=s;sCie='';renderCie();}
 
 // ---- Captura ----
 function cieOpcionesAlm_(sel){return CIE_ALMS.map(function(a){return '<option'+(a===sel?' selected':'')+'>'+a+'</option>';}).join('');}
-function cieOpcionesPers_(sel){
-  const l=quienesUbic_();
-  return '<option value="">— Selecciona —</option>'+l.map(function(n){return '<option'+(n===sel?' selected':'')+'>'+escAttr(n)+'</option>';}).join('');
+function cieEnter_(ev,sig){
+  if(ev.key!=='Enter')return;
+  ev.preventDefault();
+  if(sig==='GUARDAR'){cieGuardar_();return;}
+  const e=document.getElementById(sig);if(e){e.focus();if(e.select)e.select();}
 }
 function renderCieCaptura_(list){
   const f=cieForm_;
   const partes=f.partes.length?f.partes:[{n:'',c:''},{n:'',c:''},{n:'',c:''}];
-  list.innerHTML='<div class="cie-form">'+
-    '<div class="cie-row"><div class="cie-f" style="flex:1"><label>Folio</label><input id="cie-folio" type="number" inputmode="numeric" min="1" value="'+escAttr(f.folio)+'" oninput="cieFolioInput_()"></div>'+
-    '<div class="cie-f" style="flex:1.3"><label>Almacén</label><select id="cie-alm" onchange="cieAlmCambio_()">'+cieOpcionesAlm_(f.almacen)+'</select></div></div>'+
+  list.innerHTML='<div class="cie-wrap">'+
+  '<div class="cie-form">'+
+    '<div class="cie-row"><div class="cie-f" style="flex:1"><label>Folio</label><input id="cie-folio" type="number" min="1" value="'+escAttr(f.folio)+'" oninput="cieFolioInput_()" onkeydown="cieEnter_(event,\'cie-ubic\')"></div>'+
+    '<div class="cie-f" style="flex:1"><label>Almacén</label><select id="cie-alm" onchange="cieAlmCambio_()">'+cieOpcionesAlm_(f.almacen)+'</select></div></div>'+
     '<div id="cie-folio-msg"></div>'+
-    '<div class="cie-row"><div class="cie-f" style="flex:1"><label>Ubicación (rack · casilla)</label><input id="cie-ubic" type="text" autocomplete="off" autocapitalize="characters" placeholder="ej. 01E04" value="'+escAttr(f.ubic)+'"></div></div>'+
-    '<div class="cie-row"><div class="cie-f" style="flex:1"><label>Clave</label><input id="cie-clave" list="cie-dl-clave" type="text" autocomplete="off" autocapitalize="characters" value="'+escAttr(f.clave)+'" oninput="cieClaveInput_()"><datalist id="cie-dl-clave"></datalist></div></div>'+
+    '<div class="cie-row"><div class="cie-f" style="flex:1"><label>📍 Ubicación que estás contando</label><input id="cie-ubic" class="cie-ub" type="text" autocomplete="off" autocapitalize="characters" placeholder="ej. 01E04" value="'+escAttr(f.ubic)+'" oninput="cieUbicInput_()" onkeydown="cieEnter_(event,\'cie-clave\')"></div></div>'+
+    '<div class="cie-row"><div class="cie-f" style="flex:1"><label>Clave</label><input id="cie-clave" list="cie-dl-clave" type="text" autocomplete="off" autocapitalize="characters" value="'+escAttr(f.clave)+'" oninput="cieClaveInput_()" onkeydown="cieEnter_(event,\'cie-lote\')"><datalist id="cie-dl-clave"></datalist></div>'+
+    '<div class="cie-f" style="flex:1"><label>Lote</label><input id="cie-lote" list="cie-dl-lote" type="text" autocomplete="off" autocapitalize="characters" value="'+escAttr(f.lote)+'" oninput="cieLoteInput_()" onkeydown="cieEnter_(event,\'cie-piezas\')"><datalist id="cie-dl-lote"></datalist></div></div>'+
     '<div id="cie-desc" class="cie-desc"></div>'+
-    '<div class="cie-row"><div class="cie-f" style="flex:1"><label>Lote</label><input id="cie-lote" list="cie-dl-lote" type="text" autocomplete="off" autocapitalize="characters" value="'+escAttr(f.lote)+'" oninput="cieLoteInput_()"><datalist id="cie-dl-lote"></datalist></div></div>'+
     '<div id="cie-info" class="cie-info"></div>'+
     '<label class="cie-chk"><input id="cie-juego" type="checkbox"'+(f.esJuego?' checked':'')+' onchange="cieToggleJuego_()"> Es juego / con partes (envase, tapa, canica…)</label>'+
     '<div id="cie-partes" style="display:'+(f.esJuego?'block':'none')+'">'+
-      partes.map(function(p,i){return '<div class="cie-row cie-prow"><input class="cie-pn" type="text" placeholder="Parte" value="'+escAttr(p.n)+'" oninput="ciePartesInput_()"><input class="cie-pc" type="number" inputmode="numeric" min="0" placeholder="Cant." value="'+escAttr(p.c)+'" oninput="ciePartesInput_()"></div>';}).join('')+
+      partes.map(function(p){return '<div class="cie-row cie-prow"><input class="cie-pn" type="text" placeholder="Parte" value="'+escAttr(p.n)+'" oninput="ciePartesInput_()"><input class="cie-pc" type="number" min="0" placeholder="Cantidad" value="'+escAttr(p.c)+'" oninput="ciePartesInput_()"></div>';}).join('')+
       '<button class="cie-mini" onclick="cieAgregarParte_()">+ Otra parte</button>'+
     '</div>'+
-    '<div class="cie-row" style="margin-top:10px"><div class="cie-f" style="flex:1"><label>Piezas <span id="cie-piezas-nota" style="font-weight:400;color:#888"></span></label><input id="cie-piezas" class="cie-big" type="number" inputmode="numeric" min="0" value="'+escAttr(f.piezas)+'"></div></div>'+
-    '<div class="cie-row"><div class="cie-f" style="flex:1"><label>Contador</label><select id="cie-contador">'+cieOpcionesPers_(f.contador)+'</select></div>'+
-    '<div class="cie-f" style="flex:1"><label>Verificador</label><select id="cie-verif">'+cieOpcionesPers_(f.verif)+'</select></div></div>'+
-    '<button id="cie-guardar" class="cie-save" onclick="cieGuardar_()">💾 Guardar folio</button>'+
+    '<div class="cie-row" style="margin-top:10px"><div class="cie-f" style="flex:1"><label>Piezas contadas <span id="cie-piezas-nota" style="font-weight:400;color:#888"></span></label><input id="cie-piezas" class="cie-big" type="number" min="0" value="'+escAttr(f.piezas)+'" onkeydown="cieEnter_(event,\'cie-contador\')"></div></div>'+
+    '<div class="cie-row"><div class="cie-f" style="flex:1"><label>Contador (nombre)</label><input id="cie-contador" type="text" autocomplete="off" value="'+escAttr(f.contador)+'" onkeydown="cieEnter_(event,\'cie-verif\')"></div>'+
+    '<div class="cie-f" style="flex:1"><label>Verificador (nombre)</label><input id="cie-verif" type="text" autocomplete="off" value="'+escAttr(f.verif)+'" onkeydown="cieEnter_(event,\'GUARDAR\')"></div></div>'+
+    '<div class="cie-row" style="margin-bottom:0"><button id="cie-guardar" class="cie-save" onclick="cieGuardar_()">💾 Guardar folio</button>'+
+    '<button id="cie-fin-ubic" class="cie-save cie-save2" onclick="cieTerminarUbic_()">✔ Terminé esta ubicación</button></div>'+
     '<div id="cie-msg" class="cie-msg"></div>'+
-    '</div>';
+  '</div>'+
+  '<div id="cie-panel"></div>'+
+  '</div>';
   cieAlmCambio_(true);
   cieFolioInput_();
   cieClaveInput_();
+  cieRefrescarPanel_();
 }
 function cieLeerForm_(){
+  if(!document.getElementById('cie-folio'))return;
   const g=function(id){const e=document.getElementById(id);return e?e.value:'';};
   const f=cieForm_;
-  if(!document.getElementById('cie-folio'))return;
   f.folio=g('cie-folio');f.almacen=g('cie-alm')||f.almacen;f.ubic=g('cie-ubic');f.clave=g('cie-clave');f.lote=g('cie-lote');f.piezas=g('cie-piezas');
   f.contador=g('cie-contador');f.verif=g('cie-verif');
   const j=document.getElementById('cie-juego');f.esJuego=!!(j&&j.checked);
@@ -2455,7 +2495,7 @@ function cieClaveInput_(){
   if(dl){
     const p=(window._ALL_A||[]).find(function(x){return cieNorm_(x.clave)===c;});
     const ls=p?p.lotes.filter(function(l){return !l.esSoloDev&&cieAlmNorm_(l.almacen)===alm;}):[];
-    dl.innerHTML=ls.map(function(l){return '<option value="'+escAttr(l.lote)+'">'+fmt(l.exist)+' '+escAttr(l.unidad||'pz')+'</option>';}).join('');
+    dl.innerHTML=ls.map(function(l){return '<option value="'+escAttr(l.lote)+'">SAI: '+fmt(l.exist)+' '+escAttr(l.unidad||'pz')+'</option>';}).join('');
   }
   cieLoteInput_(true);
 }
@@ -2467,15 +2507,17 @@ function cieLoteInput_(sinLeer){
   const sai=cieSai_(),k=cieKey_(c,l,f.almacen),s=sai[k];
   const otros=conteoFis.filter(function(r){return cieKey_(r.clave,r.lote,r.almacen)===k&&Number(r.folio)!==parseInt(f.folio,10);});
   const yaCont=otros.reduce(function(t,r){return t+(Number(r.piezas)||0);},0);
-  if(!s)el.innerHTML='<span style="color:#C62828;font-weight:700">⚠ Ese lote no existe en el SAI para '+escAttr(f.almacen)+'</span>'+(yaCont?'<br>Contado en otros folios: <b>'+fmt(yaCont)+'</b>':'');
-  else el.innerHTML='SAI: <b>'+fmt(s.exist)+' '+escAttr(s.unidad)+'</b>'+(otros.length?' · ya contado en '+otros.length+' folio'+(otros.length===1?'':'s')+': <b>'+fmt(yaCont)+'</b> (faltan '+fmt(s.exist-yaCont)+')':' · aún sin contar');
+  const ya=otros.length?' · contado hasta ahora en '+otros.length+' folio'+(otros.length===1?'':'s')+': <b>'+fmt(yaCont)+'</b>':' · aún sin contar';
+  if(!s)el.innerHTML='<span style="color:#C62828;font-weight:700">⚠ Ese lote no existe en el SAI para '+escAttr(f.almacen)+'</span>'+(otros.length?ya:'');
+  else el.innerHTML='SAI: <b>'+fmt(s.exist)+' '+escAttr(s.unidad)+'</b>'+ya;
 }
+function cieUbicInput_(){cieLeerForm_();cieRefrescarPanel_();}
 function cieFolioInput_(){
   cieLeerForm_();
   const msg=document.getElementById('cie-folio-msg');if(!msg)return;
   const n=parseInt(cieForm_.folio,10);
   const ex=n?conteoFis.find(function(r){return Number(r.folio)===n;}):null;
-  if(ex)msg.innerHTML='<div class="cie-warn">Este folio ya está capturado: <b>'+escAttr(ex.clave)+' · '+escAttr(ex.lote)+' · '+fmt(ex.piezas)+' pz</b>. <a onclick="cieEditarFolio_('+n+')">Cargarlo para corregir</a> (si guardas, lo reemplaza).</div>';
+  if(ex)msg.innerHTML='<div class="cie-warn">Este folio ya está capturado: <b>'+escAttr(ex.clave)+' · '+escAttr(ex.lote)+' · '+fmt(ex.piezas)+' pz</b> en '+escAttr(ex.ubicacion||'—')+'. <a onclick="cieEditarFolio_('+n+')">Cargarlo para corregir</a> (si guardas, lo reemplaza).</div>';
   else msg.innerHTML='';
 }
 function cieToggleJuego_(){cieLeerForm_();const e=document.getElementById('cie-partes');if(e)e.style.display=cieForm_.esJuego?'block':'none';ciePartesInput_();}
@@ -2493,34 +2535,81 @@ function ciePartesInput_(){
   if(cs.length){const m=Math.min.apply(null,cs);if(pz){pz.value=m;f.piezas=String(m);}if(nota)nota.textContent='(juegos completos = la parte que menos hay)';}
 }
 function cieMsg_(t,ok){const m=document.getElementById('cie-msg');if(m){m.textContent=t;m.style.color=ok?'#2E7D32':'#C62828';}}
+
+// Panel derecho: lo capturado en la ubicación actual + últimos folios.
+function cieFilaMini_(r){
+  return '<div class="cie-mini-row"><span class="cie-clv">'+ciePz_(r.folio)+'</span><span><b>'+escAttr(r.clave)+'</b> · lote '+escAttr(r.lote)+'</span><span class="cie-mini-pz">'+fmt(r.piezas)+' pz</span>'+
+    '<a onclick="cieEditarFolio_('+r.folio+')">corregir</a></div>';
+}
+function cieRefrescarPanel_(){
+  const el=document.getElementById('cie-panel');if(!el)return;
+  const ub=normUbic_(cieForm_.ubic||'').toUpperCase();
+  let h='<div class="cie-panel">';
+  if(ub){
+    const aqui=conteoFis.filter(function(r){return cieNorm_(r.ubicacion)===ub;}).sort(function(a,b){return a.folio-b.folio;});
+    const cnt=typeof contadaDe_==='function'?contadaDe_(ub):null;
+    const st=(typeof estadoUbicaciones_==='function'?estadoUbicaciones_():[]).find(function(x){return x.codigo===ub;});
+    h+='<div class="cie-ph">📍 '+escAttr(ub)+(cnt?' <span class="cie-ok-tag">✔ marcada como contada</span>':'')+'</div>';
+    if(st&&st.estado==='OCUPADA'){
+      h+='<div class="cie-sub">Según la app, aquí debería haber:</div>'+st.ocupantes.map(function(u){return '<div class="cie-esp">'+escAttr(u.clave)+' · lote '+escAttr(u.lote)+'</div>';}).join('');
+    }else if(st&&st.estado==='LIBRE'){h+='<div class="cie-sub">Según la app, esta casilla está libre.</div>';}
+    else if(st&&st.estado==='BLOQUEADA'){h+='<div class="cie-sub">Casilla bloqueada: '+escAttr((st.bloqueada&&st.bloqueada.motivo)||'')+'</div>';}
+    else if(!st){h+='<div class="cie-sub" style="color:#C62828">Esa ubicación no está en el catálogo.</div>';}
+    h+='<div class="cie-sub" style="margin-top:10px">Capturado aquí ('+aqui.length+' folio'+(aqui.length===1?'':'s')+'):</div>'+(aqui.length?aqui.map(cieFilaMini_).join(''):'<div class="cie-vacio" style="padding:10px">Aún nada.</div>');
+  }else{
+    h+='<div class="cie-ph">📍 Escribe una ubicación</div><div class="cie-sub">Aquí verás lo que ya se capturó en esa casilla y lo que debería haber según la app.</div>';
+  }
+  const ult=conteoFis.slice().sort(function(a,b){return b.folio-a.folio;}).slice(0,8);
+  h+='<div class="cie-ph" style="margin-top:18px">Últimos folios capturados</div>'+(ult.length?ult.map(function(r){return cieFilaMini_(r).replace('</div>',' <span style="color:#888;font-size:11px">'+escAttr(r.ubicacion||'')+'</span></div>');}).join(''):'<div class="cie-vacio" style="padding:10px">Aún no hay folios.</div>');
+  h+='</div>';
+  el.innerHTML=h;
+}
+
 function cieGuardar_(){
   cieLeerForm_();
   const f=cieForm_;
   const folio=parseInt(f.folio,10),clave=cieNorm_(f.clave),lote=cieNorm_(f.lote),piezas=f.piezas===''?NaN:Number(f.piezas);
   if(!folio||folio<1)return cieMsg_('Escribe el folio.');
+  const ubic=normUbic_(f.ubic).toUpperCase();
+  if(!ubic)return cieMsg_('Escribe la ubicación que estás contando.');
   if(!clave||!lote)return cieMsg_('Faltan clave y lote.');
   if(isNaN(piezas)||piezas<0)return cieMsg_('Escribe las piezas contadas.');
-  if(!f.contador||!f.verif)return cieMsg_('Elige contador y verificador.');
-  const ubic=normUbic_(f.ubic).toUpperCase();
+  if(!f.contador.trim()||!f.verif.trim())return cieMsg_('Escribe el nombre del contador y del verificador.');
   const sai=cieSai_();
   const aviso=[];
   if(!cieDescClave_(clave))aviso.push('la clave no existe en el SAI');
   else if(!sai[cieKey_(clave,lote,f.almacen)])aviso.push('el lote no existe en el SAI para '+f.almacen);
-  if(ubic&&!esCodigoUbic_(ubic))aviso.push('la ubicación "'+ubic+'" no tiene formato rack+nivel+posición');
+  if(!esCodigoUbic_(ubic))aviso.push('la ubicación "'+ubic+'" no tiene formato rack+nivel+posición');
   if(aviso.length&&!confirm('Ojo: '+aviso.join(' y ')+'.\n¿Guardar de todos modos?'))return;
   const partes=f.esJuego?f.partes.filter(function(p){return p.n.trim()&&p.c!=='';}).map(function(p){return p.n.trim()+':'+Number(p.c);}).join('|'):'';
   const fecha=new Date().toLocaleString('es-MX');
   const capturo=localStorage.getItem('cic_nombre')||'';
-  const row={folio:folio,almacen:cieAlmNorm_(f.almacen),ubicacion:ubic,clave:clave,lote:lote,piezas:piezas,partes:partes,contador:f.contador,verificador:f.verif,fecha:fecha,capturo:capturo};
+  const row={folio:folio,almacen:cieAlmNorm_(f.almacen),ubicacion:ubic,clave:clave,lote:lote,piezas:piezas,partes:partes,contador:f.contador.trim(),verificador:f.verif.trim(),fecha:fecha,capturo:capturo};
   conteoFis=conteoFis.filter(function(r){return Number(r.folio)!==folio;});
   conteoFis.push(row);cieOpt_[folio]={row:row,t:Date.now()};delete cieDel_[folio];
   fetch(APPS_URL,{method:'POST',mode:'no-cors',body:JSON.stringify(Object.assign({accion:'conteo_folio'},row))})
     .then(function(){setTimeout(cargarConteoFis_,3000);})
     .catch(function(e){console.error('Error guardando folio:',e);cieMsg_('No se pudo enviar. Revisa tu conexión y guarda otra vez.');});
-  try{localStorage.setItem('cie_form',JSON.stringify({almacen:f.almacen,contador:f.contador,verif:f.verif,folio:folio+1}));}catch(e){}
-  cieForm_={folio:String(folio+1),almacen:f.almacen,ubic:'',clave:'',lote:'',piezas:'',partes:[],esJuego:false,contador:f.contador,verif:f.verif};
+  try{localStorage.setItem('cie_form',JSON.stringify({almacen:f.almacen,folio:folio+1,ubic:ubic}));}catch(e){}
+  // Se queda en la misma ubicación (puede haber más marbetes); contador y verificador se limpian.
+  cieForm_={folio:String(folio+1),almacen:f.almacen,ubic:ubic,clave:'',lote:'',piezas:'',partes:[],esJuego:false,contador:'',verif:''};
   renderCieCaptura_(document.getElementById('list-cie'));
-  cieMsg_('✔ Folio '+String(folio).padStart(4,'0')+' guardado ('+clave+' · '+lote+' · '+fmt(piezas)+' pz). Sigue el '+String(folio+1).padStart(4,'0')+'.',true);
+  cieMsg_('✔ Folio '+ciePz_(folio)+' guardado en '+ubic+' ('+clave+' · '+lote+' · '+fmt(piezas)+' pz). Sigue el '+ciePz_(folio+1)+'.',true);
+  const c=document.getElementById('cie-clave');if(c)c.focus();
+}
+// Marca la casilla como contada (la misma marca ✔ del mapa de Ubicaciones) y
+// deja listo el formulario para la siguiente ubicación.
+function cieTerminarUbic_(){
+  cieLeerForm_();
+  const ub=normUbic_(cieForm_.ubic).toUpperCase();
+  if(!ub)return cieMsg_('Escribe la ubicación que terminaste.');
+  const n=conteoFis.filter(function(r){return cieNorm_(r.ubicacion)===ub;}).length;
+  if(!n&&!confirm(ub+' no tiene ningún folio capturado. ¿Marcarla como contada (vacía)?'))return;
+  marcarContadaUbic_(ub,true);
+  cieForm_.ubic='';cieForm_.clave='';cieForm_.lote='';cieForm_.piezas='';cieForm_.partes=[];cieForm_.esJuego=false;cieForm_.contador='';cieForm_.verif='';
+  try{localStorage.setItem('cie_form',JSON.stringify({almacen:cieForm_.almacen,folio:parseInt(cieForm_.folio,10)||'',ubic:''}));}catch(e){}
+  renderCieCaptura_(document.getElementById('list-cie'));
+  cieMsg_('✔ '+ub+' marcada como contada ('+n+' folio'+(n===1?'':'s')+'). Escribe la siguiente ubicación.',true);
   const c=document.getElementById('cie-ubic');if(c)c.focus();
 }
 function cieEditarFolio_(n){
@@ -2530,11 +2619,42 @@ function cieEditarFolio_(n){
   cieSub='cap';renderCie();window.scrollTo(0,0);
 }
 function cieEliminarFolio_(n){
-  if(!confirm('¿Borrar el folio '+String(n).padStart(4,'0')+'? Se quita del conteo.'))return;
+  if(!confirm('¿Borrar el folio '+ciePz_(n)+'? Se quita del conteo.'))return;
   conteoFis=conteoFis.filter(function(r){return Number(r.folio)!==n;});delete cieOpt_[n];cieDel_[n]=Date.now();
   renderCie();
   fetch(APPS_URL,{method:'POST',mode:'no-cors',body:JSON.stringify({accion:'conteo_eliminar',folio:n})})
     .then(function(){setTimeout(cargarConteoFis_,3000);}).catch(function(e){console.error(e);});
+}
+function cieIrUbic_(cod){cieForm_.ubic=cod;cieSub='cap';renderCie();const c=document.getElementById('cie-clave');if(c)c.focus();}
+
+// ---- Ubicaciones: avance del conteo por casilla ----
+function cieUbicStats_(){
+  const est=typeof estadoUbicaciones_==='function'?estadoUbicaciones_():[];
+  const conFolio={};conteoFis.forEach(function(r){if(r.ubicacion)conFolio[cieNorm_(r.ubicacion)]=(conFolio[cieNorm_(r.ubicacion)]||0)+1;});
+  const racks={};
+  est.forEach(function(e){
+    const r=racks[e.rack]||(racks[e.rack]={rack:e.rack,total:0,ocupadas:0,contadas:0,pend:[]});
+    const cnt=!!contadaDe_(e.codigo);
+    r.total++;
+    if(e.estado==='OCUPADA'){
+      r.ocupadas++;
+      if(cnt||conFolio[e.codigo])r.contadas++;else r.pend.push(e);
+    }
+  });
+  return {racks:racks,conFolio:conFolio,est:est};
+}
+function renderCieUbic_(list){
+  const s=cieUbicStats_();
+  const rk=Object.keys(s.racks).sort();
+  let totOc=0,totCont=0;rk.forEach(function(r){totOc+=s.racks[r].ocupadas;totCont+=s.racks[r].contadas;});
+  let h='<div class="cie-fol-kpis"><div><b>'+totCont+' de '+totOc+'</b><span>casillas ocupadas ya contadas</span></div><div><b>'+(totOc?Math.round(totCont*100/totOc):0)+'%</b><span>avance por ubicación</span></div><div><b style="color:#E65100">'+(totOc-totCont)+'</b><span>ocupadas por contar</span></div></div>';
+  h+='<table class="cie-tbl"><thead><tr><th>Rack</th><th class="n">Casillas</th><th class="n">Ocupadas (app)</th><th class="n">Contadas</th><th class="n">Por contar</th><th></th></tr></thead><tbody>'+
+    rk.map(function(r){const x=s.racks[r];return '<tr class="'+(cieUbRack===r?'sel':'')+'" onclick="cieUbRack=(cieUbRack===\''+r+'\'?\'\':\''+r+'\');renderCie()" style="cursor:pointer"><td><b>Rack '+r+'</b></td><td class="n">'+x.total+'</td><td class="n">'+x.ocupadas+'</td><td class="n">'+x.contadas+'</td><td class="n" style="color:'+(x.pend.length?'#E65100':'#2E7D32')+';font-weight:800">'+x.pend.length+'</td><td><div class="cie-prog"><div style="width:'+(x.ocupadas?Math.round(x.contadas*100/x.ocupadas):100)+'%"></div></div></td></tr>';}).join('')+'</tbody></table>';
+  const pend=[];rk.forEach(function(r){if(!cieUbRack||cieUbRack===r)s.racks[r].pend.forEach(function(e){pend.push(e);});});
+  h+='<div class="cie-ph" style="margin:16px 0 6px">Casillas ocupadas por contar'+(cieUbRack?' · Rack '+cieUbRack+' <a class="cie-lnk" onclick="cieUbRack=\'\';renderCie()">(ver todos)</a>':' <span style="font-weight:400;color:#888;font-size:12px">· toca un rack para filtrar, toca una casilla para capturarla</span>')+'</div>';
+  h+=pend.length?'<div class="cie-chipsub">'+pend.slice(0,400).map(function(e){return '<span class="cie-cas" title="'+escAttr(e.ocupantes.map(function(u){return u.clave+' · '+u.lote;}).join(', '))+'" onclick="cieIrUbic_(\''+e.codigo+'\')">'+e.codigo+'</span>';}).join('')+'</div>':'<div class="cie-vacio">No hay casillas ocupadas por contar.</div>';
+  h+='<div class="cie-sub" style="margin-top:10px">Se considera contada una casilla si tiene al menos un folio capturado o si la marcaste como contada (✔). Una casilla con marbete en una ubicación que la app creía libre aparece en Folios, no aquí.</div>';
+  list.innerHTML=h;
 }
 
 // ---- Diferencias ----
@@ -2551,39 +2671,41 @@ function renderCieDif_(list){
   const conExist=filas.filter(function(f){return f.exist>0;});
   const contados=conExist.filter(function(f){return f.estado!=='SIN';}).length;
   const cuenta={DIF:0,NOSAI:0,SIN:0,OK:0};filas.forEach(function(f){cuenta[f.estado]++;});
+  const us=cieUbicStats_();let totOc=0,totCont=0;Object.keys(us.racks).forEach(function(r){totOc+=us.racks[r].ocupadas;totCont+=us.racks[r].contadas;});
   const kp=document.getElementById('kpis-cie');
   if(kp){
     kp.classList.remove('hidden');
-    kp.innerHTML='<div class="kpi"><div class="kpi-lbl">Avance</div><div class="kpi-val" style="color:#5E35B1">'+(conExist.length?Math.round(contados*100/conExist.length):0)+'%</div><div class="kpi-sub">'+contados+' de '+conExist.length+' lotes</div></div>'+
+    kp.innerHTML='<div class="kpi"><div class="kpi-lbl">Ubicaciones contadas</div><div class="kpi-val" style="color:#5E35B1">'+(totOc?Math.round(totCont*100/totOc):0)+'%</div><div class="kpi-sub">'+totCont+' de '+totOc+' casillas</div></div>'+
       '<div class="kpi"><div class="kpi-lbl">Con diferencia</div><div class="kpi-val" style="color:#C62828">'+cuenta.DIF+'</div><div class="kpi-sub">vs SAI</div></div>'+
-      '<div class="kpi"><div class="kpi-lbl">Sin contar</div><div class="kpi-val" style="color:#E65100">'+cuenta.SIN+'</div><div class="kpi-sub">con existencia</div></div>'+
+      '<div class="kpi"><div class="kpi-lbl">Sin contar</div><div class="kpi-val" style="color:#E65100">'+cuenta.SIN+'</div><div class="kpi-sub">de '+conExist.length+' lotes con existencia</div></div>'+
       '<div class="kpi"><div class="kpi-lbl">No en SAI</div><div class="kpi-val" style="color:#546E7A">'+cuenta.NOSAI+'</div><div class="kpi-sub">marbete sin lote</div></div>'+
       '<div class="kpi"><div class="kpi-lbl">Cuadran</div><div class="kpi-val" style="color:#2E7D32">'+cuenta.OK+'</div><div class="kpi-sub">lotes</div></div>';
   }
   const chips=[['TODAS','Todas'],['DIF','Diferencia ('+cuenta.DIF+')'],['SIN','Sin contar ('+cuenta.SIN+')'],['NOSAI','No en SAI ('+cuenta.NOSAI+')'],['OK','Cuadran ('+cuenta.OK+')']];
-  list.innerHTML='<div class="cie-bar"><select id="cie-sel-alm" onchange="cieAlm=this.value;renderCie()">'+['TODOS'].concat(CIE_ALMS).map(function(a){return '<option value="'+a+'"'+(a===cieAlm?' selected':'')+'>'+(a==='TODOS'?'Todos los almacenes':a)+'</option>';}).join('')+'</select>'+
+  const parcial=totCont<totOc;
+  list.innerHTML=(parcial?'<div class="cie-warn">⏳ Aún faltan ubicaciones por contar ('+(totOc-totCont)+'). Las cantidades de cada clave son <b>parciales</b>: una diferencia solo es real cuando se terminen todas las ubicaciones.</div>':'')+
+    '<div class="cie-bar"><select id="cie-sel-alm" onchange="cieAlm=this.value;renderCie()">'+['TODOS'].concat(CIE_ALMS).map(function(a){return '<option value="'+a+'"'+(a===cieAlm?' selected':'')+'>'+(a==='TODOS'?'Todos los almacenes':a)+'</option>';}).join('')+'</select>'+
     '<input type="search" id="cie-search" placeholder="Buscar clave, lote, ubicación, folio…" value="'+escAttr(sCie)+'" oninput="sCie=this.value;cieRefrescarLista_()">'+
     '<button class="cie-mini" onclick="cieExportarDif_()">📊 Excel</button></div>'+
     '<div class="cie-chips">'+chips.map(function(c){return '<span class="cie-chip'+(cieFiltro===c[0]?' on':'')+'" onclick="cieFiltro=\''+c[0]+'\';renderCie()">'+c[1]+'</span>';}).join('')+'</div>'+
-    '<div id="cie-lista-dif">'+cieTarjetasDif_(cieVisibles_(filas))+'</div>';
+    '<div id="cie-lista-dif">'+cieTablaDif_(cieVisibles_(filas))+'</div>';
 }
 function cieRefrescarLista_(){
   const el=document.getElementById('cie-lista-dif');if(!el){renderCie();return;}
-  el.innerHTML=cieTarjetasDif_(cieVisibles_(cieFilas_()));
+  el.innerHTML=cieTablaDif_(cieVisibles_(cieFilas_()));
 }
-function cieTarjetasDif_(vis){
+function cieTablaDif_(vis){
   if(!vis.length)return '<div class="cie-vacio">Sin resultados.</div>';
-  return vis.slice(0,300).map(function(f){
-    const d=f.diff;
-    const dTxt=f.estado==='SIN'?'—':(d>0?'+':'')+fmt(d);
-    return '<div class="cie-card '+f.estado.toLowerCase()+'">'+
-      '<div class="cie-c1"><span class="cie-clv">'+escAttr(f.clave)+'</span><span class="cie-tag '+f.estado.toLowerCase()+'">'+cieEstTxt_(f.estado)+'</span></div>'+
-      '<div class="cie-c2">'+escAttr(f.desc||'')+'</div>'+
-      '<div class="cie-c3">Lote <b>'+escAttr(f.lote)+'</b> · '+escAttr(f.almacen)+(f.ubics.length?' · 📍 '+escAttr(f.ubics.join(', ')):'')+'</div>'+
-      '<div class="cie-nums"><div><i>SAI</i><b>'+fmt(f.exist)+'</b></div><div><i>Contado</i><b>'+(f.estado==='SIN'?'—':fmt(f.contado))+'</b></div><div class="cie-d"><i>Diferencia</i><b>'+dTxt+'</b></div></div>'+
-      (f.folios.length?'<div class="cie-c3">Folios: '+f.folios.map(function(n){return String(n).padStart(4,'0');}).join(', ')+'</div>':'')+
-    '</div>';
-  }).join('')+(vis.length>300?'<div class="cie-vacio">Mostrando 300 de '+vis.length+'. Usa el buscador o Excel.</div>':'');
+  return '<table class="cie-tbl"><thead><tr><th>Estado</th><th>Clave</th><th>Descripción</th><th>Lote</th><th>Alm.</th><th>Ubicaciones</th><th class="n">SAI</th><th class="n">Contado</th><th class="n">Diferencia</th><th>Folios</th></tr></thead><tbody>'+
+    vis.slice(0,500).map(function(f){
+      const d=f.diff;
+      return '<tr class="r-'+f.estado.toLowerCase()+'"><td><span class="cie-tag '+f.estado.toLowerCase()+'">'+cieEstTxt_(f.estado)+'</span></td>'+
+        '<td class="mono">'+escAttr(f.clave)+'</td><td>'+escAttr(f.desc||'')+'</td><td class="mono">'+escAttr(f.lote)+'</td><td>'+escAttr(f.almacen)+'</td>'+
+        '<td class="mono sm">'+escAttr(f.ubics.join(', '))+'</td>'+
+        '<td class="n">'+fmt(f.exist)+'</td><td class="n">'+(f.estado==='SIN'?'—':fmt(f.contado))+'</td>'+
+        '<td class="n dd">'+(f.estado==='SIN'?'—':(d>0?'+':'')+fmt(d))+'</td>'+
+        '<td class="sm">'+f.folios.map(ciePz_).join(', ')+'</td></tr>';
+    }).join('')+'</tbody></table>'+(vis.length>500?'<div class="cie-vacio">Mostrando 500 de '+vis.length+'. Usa el buscador o Excel.</div>':'');
 }
 function cieExportarDif_(){
   const filas=cieFilas_();
@@ -2609,31 +2731,28 @@ function cieRangos_(nums){
   return out;
 }
 function renderCieFolios_(list){
-  const kp=document.getElementById('kpis-cie');if(kp)kp.classList.add('hidden');
   const fols=conteoFis.map(function(r){return Number(r.folio);}).sort(function(a,b){return a-b;});
   const set={};fols.forEach(function(n){set[n]=1;});
   const min=fols[0],max=fols[fols.length-1];
   const faltan=[];for(let n=min;n<=max;n++)if(!set[n])faltan.push(n);
-  const pz=function(n){return String(n).padStart(4,'0');};
-  const rf=cieRangos_(faltan).map(function(r){return r[0]===r[1]?pz(r[0]):pz(r[0])+'–'+pz(r[1]);});
-  let h='<div class="cie-fol-kpis"><div><b>'+fols.length+'</b><span>folios capturados</span></div><div><b>'+(fols.length?pz(min)+' – '+pz(max):'—')+'</b><span>rango</span></div><div><b style="color:'+(faltan.length?'#C62828':'#2E7D32')+'">'+faltan.length+'</b><span>sin capturar en el rango</span></div></div>';
-  if(faltan.length)h+='<div class="cie-warn"><b>Folios sin capturar dentro del rango:</b><br>'+rf.join(', ')+'<br><span style="font-size:11px">Si no se usaron, deben estar cancelados o sin usar. Si se usaron, falta capturarlos.</span></div>';
-  h+='<div class="cie-bar"><input type="search" id="cie-search-f" placeholder="Buscar folio, clave, lote…" value="'+escAttr(sCie)+'" oninput="sCie=this.value;cieRefrescarFolios_()"></div><div id="cie-lista-fol"></div>';
+  const rf=cieRangos_(faltan).map(function(r){return r[0]===r[1]?ciePz_(r[0]):ciePz_(r[0])+'–'+ciePz_(r[1]);});
+  let h='<div class="cie-fol-kpis"><div><b>'+fols.length+'</b><span>folios capturados</span></div><div><b>'+(fols.length?ciePz_(min)+' – '+ciePz_(max):'—')+'</b><span>rango</span></div><div><b style="color:'+(faltan.length?'#C62828':'#2E7D32')+'">'+faltan.length+'</b><span>sin capturar en el rango</span></div></div>';
+  if(faltan.length)h+='<div class="cie-warn"><b>Folios sin capturar dentro del rango:</b> '+rf.join(', ')+'<br><span style="font-size:11px">Si no se usaron, deben estar cancelados o sin usar. Si se usaron, falta capturarlos.</span></div>';
+  h+='<div class="cie-bar"><input type="search" id="cie-search-f" placeholder="Buscar folio, ubicación, clave, lote, contador…" value="'+escAttr(sCie)+'" oninput="sCie=this.value;cieRefrescarFolios_()"></div><div id="cie-lista-fol"></div>';
   list.innerHTML=h;
   cieRefrescarFolios_();
 }
 function cieRefrescarFolios_(){
   const el=document.getElementById('cie-lista-fol');if(!el)return;
   const q=sCie.trim();
-  const l=conteoFis.slice().sort(function(a,b){return b.folio-a.folio;}).filter(function(r){return !q||smartMatch(String(r.folio)+' '+r.clave+' '+r.lote+' '+r.ubicacion+' '+r.contador,q);});
+  const l=conteoFis.slice().sort(function(a,b){return b.folio-a.folio;}).filter(function(r){return !q||smartMatch(String(r.folio)+' '+r.clave+' '+r.lote+' '+r.ubicacion+' '+r.contador+' '+r.verificador,q);});
   if(!l.length){el.innerHTML='<div class="cie-vacio">Aún no hay folios capturados.</div>';return;}
-  el.innerHTML=l.slice(0,200).map(function(r){
-    return '<div class="cie-card ok"><div class="cie-c1"><span class="cie-clv">Folio '+String(r.folio).padStart(4,'0')+'</span><span style="font-size:11px;color:#888">'+escAttr(String(r.fecha||'').split(',')[0])+'</span></div>'+
-      '<div class="cie-c3"><b>'+escAttr(r.clave)+'</b> · lote <b>'+escAttr(r.lote)+'</b> · '+escAttr(r.almacen)+(r.ubicacion?' · 📍 '+escAttr(r.ubicacion):'')+'</div>'+
-      '<div class="cie-c3"><b style="font-size:15px">'+fmt(r.piezas)+' pz</b>'+(r.partes?' · '+escAttr(String(r.partes).split('|').join(' · ')):'')+'</div>'+
-      '<div class="cie-c3" style="color:#888">Contó '+escAttr(r.contador||'—')+' · Verificó '+escAttr(r.verificador||'—')+'</div>'+
-      '<div style="display:flex;gap:8px;margin-top:6px"><button class="cie-mini" onclick="cieEditarFolio_('+r.folio+')">✏️ Corregir</button><button class="cie-mini" style="color:#C62828;border-color:#C62828" onclick="cieEliminarFolio_('+r.folio+')">🗑️ Borrar</button></div></div>';
-  }).join('');
+  el.innerHTML='<table class="cie-tbl"><thead><tr><th>Folio</th><th>Ubicación</th><th>Clave</th><th>Lote</th><th>Alm.</th><th class="n">Piezas</th><th>Partes</th><th>Contó</th><th>Verificó</th><th>Fecha</th><th></th></tr></thead><tbody>'+
+    l.slice(0,500).map(function(r){
+      return '<tr><td class="mono"><b>'+ciePz_(r.folio)+'</b></td><td class="mono">'+escAttr(r.ubicacion||'')+'</td><td class="mono">'+escAttr(r.clave)+'</td><td class="mono">'+escAttr(r.lote)+'</td><td>'+escAttr(r.almacen)+'</td>'+
+        '<td class="n"><b>'+fmt(r.piezas)+'</b></td><td class="sm">'+escAttr(String(r.partes||'').split('|').join(' · '))+'</td><td>'+escAttr(r.contador||'')+'</td><td>'+escAttr(r.verificador||'')+'</td><td class="sm">'+escAttr(String(r.fecha||'').split(',')[0])+'</td>'+
+        '<td style="white-space:nowrap"><a class="cie-lnk" onclick="cieEditarFolio_('+r.folio+')">Corregir</a> · <a class="cie-lnk" style="color:#C62828" onclick="cieEliminarFolio_('+r.folio+')">Borrar</a></td></tr>';
+    }).join('')+'</tbody></table>';
 }
 
 // ===== Pestaña Ubicaciones (mapa del almacén) =====
@@ -4533,6 +4652,7 @@ async function cargarContadasUbic_(){
     if(Array.isArray(rows))ubicContadas=rows;
   }catch(e){console.warn('No se pudo cargar las ubicaciones contadas:',e);}
   if(tab==='ubi')renderUbi();
+  if(tab==='cie'){if(cieSub==='cap')cieRefrescarPanel_();else renderCie();}
 }
 function marcarContadaUbic_(codigo,contada){
   const quien=localStorage.getItem('cic_nombre')||'Sin nombre';
