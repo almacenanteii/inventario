@@ -423,6 +423,8 @@ header.h-ubi{background:#6D4C41}
 .ubi-rack-editar{cursor:pointer;font-size:12px;opacity:.55;margin-left:auto}
 .ubi-rack-editar:hover{opacity:1}
 .rack-pos-cell{position:relative}
+.ubi-cnt-badge{position:absolute;top:-7px;left:-7px;background:#1565C0;color:#fff;border-radius:50%;width:18px;height:18px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;box-shadow:0 1px 3px rgba(0,0,0,.35);line-height:1}
+.rack-pos-cell.contada{box-shadow:inset 0 0 0 2px #1565C0}
 .ubi-cell-badge{position:absolute;top:-7px;right:-7px;background:#E53935;color:#fff;border-radius:50%;min-width:18px;height:18px;padding:0 3px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;box-shadow:0 1px 3px rgba(0,0,0,.35);line-height:1}
 .ubic-pend-lista{display:flex;flex-direction:column;gap:6px;margin:10px 0}
 .ubic-pend-item{background:#FFF9C4;border:1px solid #FBC02D;border-radius:6px;padding:7px 26px 7px 10px;font-size:12px;color:#5D4037;position:relative;word-break:break-word}
@@ -2687,7 +2689,7 @@ function renderUbi(){
     const nombreRack=nombresRacks[r]||'';
     const nombreRackHtml=nombreRack?' <span class="ubi-rack-nombre">· '+escAttr(nombreRack)+'</span>':'';
     const notaPos=parseInt(r,10)>=5?'pos. 01 = abajo del plano':'pos. 01 = lado izquierdo';
-    html+='<div class="ubi-rack-title" id="ubi-rack-'+escAttr(r)+'">Rack '+escAttr(r)+nombreRackHtml+' <span class="ubi-rack-nota">'+notaPos+'</span> <span class="ubi-rack-libres">🟢 '+st.libre+' disponibles de '+st.total+'</span> <span class="ubi-rack-editar" onclick="editarNombreRack(\''+escAttr(r)+'\')" title="'+(nombreRack?'Editar o quitar el nombre':'Ponerle nombre a este rack')+'">✏️</span></div>';
+    html+='<div class="ubi-rack-title" id="ubi-rack-'+escAttr(r)+'">Rack '+escAttr(r)+nombreRackHtml+' <span class="ubi-rack-nota">'+notaPos+'</span> <span class="ubi-rack-libres">🟢 '+st.libre+' disponibles de '+st.total+'</span> <span class="ubi-rack-libres" style="background:#E3F2FD;color:#1565C0">✔ '+(ubicContadas||[]).filter(function(c){return c.ubicacion.slice(0,2)===r;}).length+' contadas</span> <span class="ubi-rack-editar" onclick="editarNombreRack(\''+escAttr(r)+'\')" title="'+(nombreRack?'Editar o quitar el nombre':'Ponerle nombre a este rack')+'">✏️</span></div>';
     html+='<div class="rack-box"><div class="rack-diagram" style="grid-template-columns:38px repeat('+maxPos+',minmax(64px,1fr))">';
     html+='<div class="rack-cell rack-hdr"></div>';
     for(let p=1;p<=maxPos;p++){html+='<div class="rack-cell rack-hdr">'+(p<10?'0'+p:p)+'</div>';}
@@ -2704,7 +2706,10 @@ function renderUbi(){
         // tipo notificación en la esquina de la celda.
         const nPend=pendientesPorUbicacion_(e.codigo).length;
         const badgePend=nPend>0?'<span class="ubi-cell-badge">'+nPend+'</span>':'';
-        html+='<div class="rack-cell rack-pos-cell '+cls+'" title="'+escAttr(title)+'" onclick="verUbicacionCelda_(\''+e.codigo+'\')">'+badgePend+escAttr(e.codigo)+'</div>';
+        const cnt=contadaDe_(e.codigo);
+        if(cnt)title+=' -- ✔ contada'+(cnt.quien?' por '+cnt.quien:'');
+        const badgeCnt=cnt?'<span class="ubi-cnt-badge">✔</span>':'';
+        html+='<div class="rack-cell rack-pos-cell '+cls+(cnt?' contada':'')+'" title="'+escAttr(title)+'" onclick="verUbicacionCelda_(\''+e.codigo+'\')">'+badgeCnt+badgePend+escAttr(e.codigo)+'</div>';
       }
     });
     html+='</div></div>';
@@ -2904,6 +2909,20 @@ function verUbicacionCelda_(codigo){
     btnDelCat.onclick=function(){overlay.remove();eliminarUbicacionCatalogo_(e.codigo);};
     box.appendChild(btnDelCat);
   }
+
+  // Marca de inventario físico: ✔ contada (se ve en el mapa aparte del color).
+  const cntMod=contadaDe_(e.codigo);
+  const btnCnt=document.createElement('button');
+  btnCnt.textContent=cntMod?'↩ Quitar marca de contada':'✔ Marcar como contada';
+  btnCnt.style.cssText='width:100%;padding:11px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;margin-top:8px;'+(cntMod?'border:1.5px solid #1565C0;background:#fff;color:#1565C0':'border:none;background:#1565C0;color:#fff');
+  btnCnt.onclick=function(){overlay.remove();marcarContadaUbic_(e.codigo,!cntMod);};
+  if(cntMod){
+    const info=document.createElement('div');
+    info.style.cssText='font-size:11.5px;color:#1565C0;font-weight:700;margin-top:8px';
+    info.textContent='✔ Contada'+(cntMod.quien?' por '+cntMod.quien:'')+(cntMod.fecha?' · '+String(cntMod.fecha).split(',')[0]:'');
+    box.appendChild(info);
+  }
+  box.appendChild(btnCnt);
 
   const row=document.createElement('div');
   row.style.cssText='display:flex;gap:8px;margin-top:14px';
@@ -4097,6 +4116,27 @@ async function cargarNombresRacks_(){
 // celda del rack que le corresponde. Varios por ubicación, cada uno con
 // su propio Id para poder borrarlo solo. Se guardan en el Sheet para que
 // se vean en todos los teléfonos.
+// Ubicaciones contadas en el inventario físico (hoja UbicContadas del Sheet).
+let ubicContadas=[];
+function contadaDe_(codigo){return (ubicContadas||[]).find(function(c){return c.ubicacion===codigo;})||null;}
+async function cargarContadasUbic_(){
+  try{
+    const r=await fetch(APPS_URL+'?accion=contadas_ubicaciones&t='+Date.now());
+    const rows=await r.json();
+    if(Array.isArray(rows))ubicContadas=rows;
+  }catch(e){console.warn('No se pudo cargar las ubicaciones contadas:',e);}
+  if(tab==='ubi')renderUbi();
+}
+function marcarContadaUbic_(codigo,contada){
+  const quien=localStorage.getItem('cic_nombre')||'Sin nombre';
+  const fecha=new Date().toLocaleString('es-MX');
+  ubicContadas=(ubicContadas||[]).filter(function(c){return c.ubicacion!==codigo;});
+  if(contada)ubicContadas.push({ubicacion:codigo,fecha:fecha,quien:quien});
+  renderUbi();
+  fetch(APPS_URL,{method:'POST',mode:'no-cors',body:JSON.stringify({accion:'contada_ubicacion',ubicacion:codigo,contada:!!contada,registrado:quien,fecha:fecha})})
+    .then(function(){setTimeout(cargarContadasUbic_,2500);})
+    .catch(function(e){console.error('Error guardando ubicación contada:',e);});
+}
 let pendientesUbic=[];
 function pendientesPorUbicacion_(codigo){
   return (pendientesUbic||[]).filter(function(p){return p.ubicacion===codigo;});
@@ -5193,6 +5233,8 @@ function abrirMarbetes(){
   const old=document.getElementById('mb-modal');if(old)old.remove();
   const sel=lotesSeleccionadosMb_();
   let ult=0;try{ult=parseInt(localStorage.getItem('mb_ult_folio')||'0',10)||0;}catch(e){}
+  let hist=[];try{hist=JSON.parse(localStorage.getItem('mb_hist')||'[]')||[];}catch(e){}
+  const histTxt=hist.slice(-5).reverse().map(function(r){return folioMbTxt_(r.ini)+' al '+folioMbTxt_(r.fin)+' · '+r.fecha;}).join('<br>');
   const overlay=document.createElement('div');
   overlay.id='mb-modal';
   overlay.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:999;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto';
@@ -5207,7 +5249,8 @@ function abrirMarbetes(){
     '<input type="radio" name="mb-tipo" value="kit" checked hidden><input type="radio" name="mb-cont" value="blanco" checked hidden>'+
     '<div style="display:flex;gap:8px"><div style="flex:1"><div style="'+lb+'">Primer folio</div><input type="number" id="mb-ini" min="1" value="'+(ult+1)+'" style="'+inp+'"></div>'+
     '<div style="flex:1" id="mb-cant-wrap"><div style="'+lb+'">Cantidad (en blanco)</div><input type="number" id="mb-cant" min="1" max="500" value="30" style="'+inp+'"></div></div>'+
-    '<div style="font-size:11px;color:#90A4AE;margin-top:4px">Último folio impreso en este equipo: '+(ult?folioMbTxt_(ult):'ninguno')+'</div>'+
+    '<div style="margin-top:8px;padding:8px 10px;border-radius:8px;background:#FFF3E0;border:1px solid #FFCC80;font-size:12px;color:#5D4037"><b>Último folio impreso: '+(ult?folioMbTxt_(ult):'ninguno')+'</b>'+(histTxt?'<div style="font-size:11px;margin-top:4px;color:#795548">Impresiones anteriores:<br>'+histTxt+'</div>':'')+'</div>'+
+    '<div id="mb-dup" style="display:none;margin-top:8px;padding:8px 10px;border-radius:8px;background:#FFEBEE;border:1px solid #EF9A9A;font-size:12px;font-weight:700;color:#C62828"></div>'+
     '<input type="hidden" id="mb-tit" value="INVENTARIO FÍSICO DICIEMBRE 2026">'+
     '<div id="mb-res" style="margin-top:12px;padding:9px 11px;border-radius:8px;background:#F5F5F5;font-size:12.5px;font-weight:700;color:#455A64"></div>'+
     '<div style="display:flex;gap:8px;margin-top:14px"><button id="mb-cancel" style="flex:1;padding:12px;border:1.5px solid #e2e2e2;border-radius:10px;font-size:13px;font-weight:700;background:#fff;cursor:pointer;color:#7a7a7a">Cancelar</button>'+
@@ -5221,6 +5264,9 @@ function abrirMarbetes(){
     const ok=overlay.querySelector('#mb-ok');
     const valido=n>0&&ini>0&&n<=500;
     ok.disabled=!valido;ok.style.opacity=valido?'1':'.45';
+    const dupEl=overlay.querySelector('#mb-dup');
+    const choque=valido?hist.filter(function(r){return ini<=r.fin&&(ini+n-1)>=r.ini;}):[];
+    if(choque.length){dupEl.style.display='block';dupEl.textContent='⚠ Estos folios ya se imprimieron ('+folioMbTxt_(choque[0].ini)+' al '+folioMbTxt_(choque[0].fin)+', '+choque[0].fecha+'). Se repetirían números.';}else{dupEl.style.display='none';}
     const hojas=q('mb-fmt')==='carta'?' · '+Math.ceil(n/2)+' hoja'+(Math.ceil(n/2)===1?'':'s'):' · '+n+' etiqueta'+(n===1?'':'s');
     overlay.querySelector('#mb-res').textContent=valido?('Folios '+folioMbTxt_(ini)+' al '+folioMbTxt_(ini+n-1)+' ('+n+' marbete'+(n===1?'':'s')+')'+hojas):(n>500?'Máximo 500 por impresión':'Revisa folio y cantidad');
   };
@@ -5234,7 +5280,9 @@ function abrirMarbetes(){
       datos.push(Object.assign({},base,{folio:ini+i}));
     }
     imprimirMarbetes_(datos,q('mb-fmt'),q('mb-tipo')==='kit',overlay.querySelector('#mb-tit').value.trim()||'INVENTARIO FÍSICO');
-    try{localStorage.setItem('mb_ult_folio',String(ini+n-1));}catch(e){}
+    try{localStorage.setItem('mb_ult_folio',String(ini+n-1));
+      hist.push({ini:ini,fin:ini+n-1,fecha:new Date().toLocaleDateString('es-MX')+' '+new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'})});
+      localStorage.setItem('mb_hist',JSON.stringify(hist.slice(-30)));}catch(e){}
     overlay.remove();
   };
   refrescar();
@@ -11319,6 +11367,7 @@ function arrancarApp_(){
   cargarNombresRacks_();
   // Pendientes/comentarios de ubicación -- igual.
   cargarPendientesUbicaciones_();
+  cargarContadasUbic_();
   abrirLoteDeLiga_();
 }
 
