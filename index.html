@@ -2372,6 +2372,7 @@ function cieSai_(){
 function cieContado_(){
   const m={};
   conteoFis.forEach(function(r){
+    if(r.cancelado)return;
     const k=cieKey_(r.clave,r.lote,r.almacen);
     if(!m[k])m[k]={clave:cieNorm_(r.clave),lote:cieNorm_(r.lote),almacen:cieAlmNorm_(r.almacen),contado:0,folios:[],ubics:{}};
     m[k].contado+=Number(r.piezas)||0;
@@ -2458,6 +2459,7 @@ function renderCieCaptura_(list){
     '<div class="cie-f" style="flex:1"><label>Verificador (nombre)</label><input id="cie-verif" type="text" autocomplete="off" value="'+escAttr(f.verif)+'" onkeydown="cieEnter_(event,\'GUARDAR\')"></div></div>'+
     '<div class="cie-row" style="margin-bottom:0"><button id="cie-guardar" class="cie-save" onclick="cieGuardar_()">💾 Guardar folio</button>'+
     '<button id="cie-fin-ubic" class="cie-save cie-save2" onclick="cieTerminarUbic_()">✔ Terminé esta ubicación</button></div>'+
+    '<div class="cie-row" style="margin:10px 0 0"><button id="cie-cancelar" class="cie-mini" style="color:#C62828;border-color:#C62828;width:100%;padding:10px" onclick="cieCancelarFolio_()">🚫 Cancelar este folio (marbete dañado o sin usar)</button></div>'+
     '<div id="cie-msg" class="cie-msg"></div>'+
   '</div>'+
   '<div id="cie-panel"></div>'+
@@ -2505,7 +2507,7 @@ function cieLoteInput_(sinLeer){
   const c=cieNorm_(f.clave),l=cieNorm_(f.lote);
   if(!c||!l){el.innerHTML='';return;}
   const sai=cieSai_(),k=cieKey_(c,l,f.almacen),s=sai[k];
-  const otros=conteoFis.filter(function(r){return cieKey_(r.clave,r.lote,r.almacen)===k&&Number(r.folio)!==parseInt(f.folio,10);});
+  const otros=conteoFis.filter(function(r){return !r.cancelado&&cieKey_(r.clave,r.lote,r.almacen)===k&&Number(r.folio)!==parseInt(f.folio,10);});
   const yaCont=otros.reduce(function(t,r){return t+(Number(r.piezas)||0);},0);
   const ya=otros.length?' · contado hasta ahora en '+otros.length+' folio'+(otros.length===1?'':'s')+': <b>'+fmt(yaCont)+'</b>':' · aún sin contar';
   if(!s)el.innerHTML='<span style="color:#C62828;font-weight:700">⚠ Ese lote no existe en el SAI para '+escAttr(f.almacen)+'</span>'+(otros.length?ya:'');
@@ -2517,7 +2519,8 @@ function cieFolioInput_(){
   const msg=document.getElementById('cie-folio-msg');if(!msg)return;
   const n=parseInt(cieForm_.folio,10);
   const ex=n?conteoFis.find(function(r){return Number(r.folio)===n;}):null;
-  if(ex)msg.innerHTML='<div class="cie-warn">Este folio ya está capturado: <b>'+escAttr(ex.clave)+' · '+escAttr(ex.lote)+' · '+fmt(ex.piezas)+' pz</b> en '+escAttr(ex.ubicacion||'—')+'. <a onclick="cieEditarFolio_('+n+')">Cargarlo para corregir</a> (si guardas, lo reemplaza).</div>';
+  if(ex&&ex.cancelado)msg.innerHTML='<div class="cie-warn">Este folio está <b>CANCELADO</b>'+(ex.motivo?' ('+escAttr(ex.motivo)+')':'')+'. Si lo guardas con datos, se reactiva. <a onclick="cieEliminarFolio_('+n+')">Quitar cancelación (borrar registro)</a></div>';
+  else if(ex)msg.innerHTML='<div class="cie-warn">Este folio ya está capturado: <b>'+escAttr(ex.clave)+' · '+escAttr(ex.lote)+' · '+fmt(ex.piezas)+' pz</b> en '+escAttr(ex.ubicacion||'—')+'. <a onclick="cieEditarFolio_('+n+')">Cargarlo para corregir</a> (si guardas, lo reemplaza).</div>';
   else msg.innerHTML='';
 }
 function cieToggleJuego_(){cieLeerForm_();const e=document.getElementById('cie-partes');if(e)e.style.display=cieForm_.esJuego?'block':'none';ciePartesInput_();}
@@ -2538,6 +2541,7 @@ function cieMsg_(t,ok){const m=document.getElementById('cie-msg');if(m){m.textCo
 
 // Panel derecho: lo capturado en la ubicación actual + últimos folios.
 function cieFilaMini_(r){
+  if(r.cancelado)return '<div class="cie-mini-row"><span class="cie-clv">'+ciePz_(r.folio)+'</span><span style="color:#C62828;font-weight:800">🚫 CANCELADO</span><span style="color:#888;font-size:12px">'+escAttr(r.motivo||'')+'</span></div>';
   return '<div class="cie-mini-row"><span class="cie-clv">'+ciePz_(r.folio)+'</span><span><b>'+escAttr(r.clave)+'</b> · lote '+escAttr(r.lote)+'</span><span class="cie-mini-pz">'+fmt(r.piezas)+' pz</span>'+
     '<a onclick="cieEditarFolio_('+r.folio+')">corregir</a></div>';
 }
@@ -2546,7 +2550,7 @@ function cieRefrescarPanel_(){
   const ub=normUbic_(cieForm_.ubic||'').toUpperCase();
   let h='<div class="cie-panel">';
   if(ub){
-    const aqui=conteoFis.filter(function(r){return cieNorm_(r.ubicacion)===ub;}).sort(function(a,b){return a.folio-b.folio;});
+    const aqui=conteoFis.filter(function(r){return !r.cancelado&&cieNorm_(r.ubicacion)===ub;}).sort(function(a,b){return a.folio-b.folio;});
     const cnt=typeof contadaDe_==='function'?contadaDe_(ub):null;
     const st=(typeof estadoUbicaciones_==='function'?estadoUbicaciones_():[]).find(function(x){return x.codigo===ub;});
     h+='<div class="cie-ph">📍 '+escAttr(ub)+(cnt?' <span class="cie-ok-tag">✔ marcada como contada</span>':'')+'</div>';
@@ -2597,13 +2601,37 @@ function cieGuardar_(){
   cieMsg_('✔ Folio '+ciePz_(folio)+' guardado en '+ubic+' ('+clave+' · '+lote+' · '+fmt(piezas)+' pz). Sigue el '+ciePz_(folio+1)+'.',true);
   const c=document.getElementById('cie-clave');if(c)c.focus();
 }
+// Cancela un folio (marbete dañado, equivocado o que no se va a usar): queda
+// registrado como CANCELADO para que el control de folios cuadre, y no cuenta
+// piezas. Guardar ese folio con datos después lo reactiva.
+function cieCancelarFolio_(){
+  cieLeerForm_();
+  const folio=parseInt(cieForm_.folio,10);
+  if(!folio||folio<1)return cieMsg_('Escribe el número de folio que quieres cancelar.');
+  const ex=conteoFis.find(function(r){return Number(r.folio)===folio;});
+  if(ex&&ex.cancelado)return cieMsg_('El folio '+ciePz_(folio)+' ya está cancelado.');
+  const motivo=prompt('Motivo de la cancelación del folio '+ciePz_(folio)+(ex?' (hoy tiene '+ex.clave+' · '+ex.lote+' · '+fmt(ex.piezas)+' pz)':'')+':','Marbete dañado');
+  if(motivo===null)return;
+  const fecha=new Date().toLocaleString('es-MX');
+  const row={folio:folio,almacen:'',ubicacion:'',clave:'',lote:'',piezas:0,partes:'',contador:'',verificador:'',fecha:fecha,capturo:localStorage.getItem('cic_nombre')||'',cancelado:true,motivo:motivo.trim()||'Cancelado'};
+  conteoFis=conteoFis.filter(function(r){return Number(r.folio)!==folio;});
+  conteoFis.push(row);cieOpt_[folio]={row:row,t:Date.now()};delete cieDel_[folio];
+  fetch(APPS_URL,{method:'POST',mode:'no-cors',body:JSON.stringify(Object.assign({accion:'conteo_folio'},row))})
+    .then(function(){setTimeout(cargarConteoFis_,3000);})
+    .catch(function(e){console.error('Error cancelando folio:',e);cieMsg_('No se pudo enviar. Intenta de nuevo.');});
+  const sig=folio+1;
+  try{localStorage.setItem('cie_form',JSON.stringify({almacen:cieForm_.almacen,folio:sig,ubic:cieForm_.ubic}));}catch(e){}
+  cieForm_.folio=String(sig);cieForm_.clave='';cieForm_.lote='';cieForm_.piezas='';cieForm_.partes=[];cieForm_.esJuego=false;cieForm_.contador='';cieForm_.verif='';
+  renderCieCaptura_(document.getElementById('list-cie'));
+  cieMsg_('🚫 Folio '+ciePz_(folio)+' cancelado. Sigue el '+ciePz_(sig)+'.',true);
+}
 // Marca la casilla como contada (la misma marca ✔ del mapa de Ubicaciones) y
 // deja listo el formulario para la siguiente ubicación.
 function cieTerminarUbic_(){
   cieLeerForm_();
   const ub=normUbic_(cieForm_.ubic).toUpperCase();
   if(!ub)return cieMsg_('Escribe la ubicación que terminaste.');
-  const n=conteoFis.filter(function(r){return cieNorm_(r.ubicacion)===ub;}).length;
+  const n=conteoFis.filter(function(r){return !r.cancelado&&cieNorm_(r.ubicacion)===ub;}).length;
   if(!n&&!confirm(ub+' no tiene ningún folio capturado. ¿Marcarla como contada (vacía)?'))return;
   marcarContadaUbic_(ub,true);
   cieForm_.ubic='';cieForm_.clave='';cieForm_.lote='';cieForm_.piezas='';cieForm_.partes=[];cieForm_.esJuego=false;cieForm_.contador='';cieForm_.verif='';
@@ -2630,7 +2658,7 @@ function cieIrUbic_(cod){cieForm_.ubic=cod;cieSub='cap';renderCie();const c=docu
 // ---- Ubicaciones: avance del conteo por casilla ----
 function cieUbicStats_(){
   const est=typeof estadoUbicaciones_==='function'?estadoUbicaciones_():[];
-  const conFolio={};conteoFis.forEach(function(r){if(r.ubicacion)conFolio[cieNorm_(r.ubicacion)]=(conFolio[cieNorm_(r.ubicacion)]||0)+1;});
+  const conFolio={};conteoFis.forEach(function(r){if(r.ubicacion&&!r.cancelado)conFolio[cieNorm_(r.ubicacion)]=(conFolio[cieNorm_(r.ubicacion)]||0)+1;});
   const racks={};
   est.forEach(function(e){
     const r=racks[e.rack]||(racks[e.rack]={rack:e.rack,total:0,ocupadas:0,contadas:0,pend:[]});
@@ -2732,11 +2760,12 @@ function cieRangos_(nums){
 }
 function renderCieFolios_(list){
   const fols=conteoFis.map(function(r){return Number(r.folio);}).sort(function(a,b){return a-b;});
+  const nCanc=conteoFis.filter(function(r){return r.cancelado;}).length;
   const set={};fols.forEach(function(n){set[n]=1;});
   const min=fols[0],max=fols[fols.length-1];
   const faltan=[];for(let n=min;n<=max;n++)if(!set[n])faltan.push(n);
   const rf=cieRangos_(faltan).map(function(r){return r[0]===r[1]?ciePz_(r[0]):ciePz_(r[0])+'–'+ciePz_(r[1]);});
-  let h='<div class="cie-fol-kpis"><div><b>'+fols.length+'</b><span>folios capturados</span></div><div><b>'+(fols.length?ciePz_(min)+' – '+ciePz_(max):'—')+'</b><span>rango</span></div><div><b style="color:'+(faltan.length?'#C62828':'#2E7D32')+'">'+faltan.length+'</b><span>sin capturar en el rango</span></div></div>';
+  let h='<div class="cie-fol-kpis"><div><b>'+(fols.length-nCanc)+'</b><span>folios con conteo</span></div><div><b style="color:#C62828">'+nCanc+'</b><span>cancelados</span></div><div><b>'+(fols.length?ciePz_(min)+' – '+ciePz_(max):'—')+'</b><span>rango</span></div><div><b style="color:'+(faltan.length?'#C62828':'#2E7D32')+'">'+faltan.length+'</b><span>sin capturar en el rango</span></div></div>';
   if(faltan.length)h+='<div class="cie-warn"><b>Folios sin capturar dentro del rango:</b> '+rf.join(', ')+'<br><span style="font-size:11px">Si no se usaron, deben estar cancelados o sin usar. Si se usaron, falta capturarlos.</span></div>';
   h+='<div class="cie-bar"><input type="search" id="cie-search-f" placeholder="Buscar folio, ubicación, clave, lote, contador…" value="'+escAttr(sCie)+'" oninput="sCie=this.value;cieRefrescarFolios_()"></div><div id="cie-lista-fol"></div>';
   list.innerHTML=h;
@@ -2749,6 +2778,7 @@ function cieRefrescarFolios_(){
   if(!l.length){el.innerHTML='<div class="cie-vacio">Aún no hay folios capturados.</div>';return;}
   el.innerHTML='<table class="cie-tbl"><thead><tr><th>Folio</th><th>Ubicación</th><th>Clave</th><th>Lote</th><th>Alm.</th><th class="n">Piezas</th><th>Partes</th><th>Contó</th><th>Verificó</th><th>Fecha</th><th></th></tr></thead><tbody>'+
     l.slice(0,500).map(function(r){
+      if(r.cancelado)return '<tr style="background:#FFF5F5"><td class="mono"><b>'+ciePz_(r.folio)+'</b></td><td colspan="8"><span class="cie-tag dif">🚫 CANCELADO</span> '+escAttr(r.motivo||'')+'</td><td class="sm">'+escAttr(String(r.fecha||'').split(',')[0])+'</td><td style="white-space:nowrap"><a class="cie-lnk" style="color:#C62828" onclick="cieEliminarFolio_('+r.folio+')">Quitar</a></td></tr>';
       return '<tr><td class="mono"><b>'+ciePz_(r.folio)+'</b></td><td class="mono">'+escAttr(r.ubicacion||'')+'</td><td class="mono">'+escAttr(r.clave)+'</td><td class="mono">'+escAttr(r.lote)+'</td><td>'+escAttr(r.almacen)+'</td>'+
         '<td class="n"><b>'+fmt(r.piezas)+'</b></td><td class="sm">'+escAttr(String(r.partes||'').split('|').join(' · '))+'</td><td>'+escAttr(r.contador||'')+'</td><td>'+escAttr(r.verificador||'')+'</td><td class="sm">'+escAttr(String(r.fecha||'').split(',')[0])+'</td>'+
         '<td style="white-space:nowrap"><a class="cie-lnk" onclick="cieEditarFolio_('+r.folio+')">Corregir</a> · <a class="cie-lnk" style="color:#C62828" onclick="cieEliminarFolio_('+r.folio+')">Borrar</a></td></tr>';
