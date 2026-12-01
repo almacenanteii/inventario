@@ -5690,23 +5690,23 @@ function htmlMarbeteCarta_(m,kit,titulo){
   const folio=folioMbTxt_(m.folio);
   const cond='<div class="c" style="flex:1.3"><i>Condición</i><div class="cond">☐ Bueno &nbsp;☐ Dañado &nbsp;☐ Cuarentena &nbsp;☐ Caducado</div></div>';
   const talon='<div class="talon">'+
-    '<div class="thead"><div class="ttit">'+escAttr(titulo)+'<small>Comprobante de conteo · Laboratorios Anteii</small></div><div class="tfolio">'+folio+'</div></div>'+
+    '<div class="thead"><div class="ttit">'+escAttr(titulo)+'<small>Comprobante de conteo</small></div><div class="tfolio">'+folio+'</div></div>'+
     '<div class="tfilas"><div class="tl" style="flex:1.6"><i>Clave</i><b>'+escAttr(m.clave||'')+'</b></div><div class="tl" style="flex:1.2"><i>Lote</i><b>'+escAttr(m.lote||'')+'</b></div>'+
     '<div class="tl" style="flex:.8"><i>Piezas</i></div></div>'+
-    '<div class="tfilas"><div class="tl" style="flex:.8"><i>Ubicación</i><b>'+escAttr(m.ubic||'')+'</b></div><div class="tl"><i>Contó (nombre · firma · fecha)</i></div><div class="tl"><i>Verificó (nombre · firma · fecha)</i></div></div></div>';
+    '<div class="tfilas"><div class="tl" style="flex:.8"><i>Ubicación</i><b>'+escAttr(m.ubic||'')+'</b></div><div class="tl"><i>Contó (nombre · antefirma · fecha)</i></div><div class="tl"><i>Verificó (nombre · antefirma · fecha)</i></div></div></div>';
   const cuerpoTop=
-    '<div class="top"><div class="tit">'+escAttr(titulo)+'<small>Laboratorios Anteii</small></div><div class="folio"><span>FOLIO</span><b>'+folio+'</b></div></div>'+
+    '<div class="top"><div class="tit">'+escAttr(titulo)+'</div><div class="folio"><span>FOLIO</span><b>'+folio+'</b></div></div>'+
     '<div class="row">'+mbCelda_('Almacén',m.almacen)+mbCelda_('Ubicación (rack · casilla)',m.ubic)+'</div>'+
     '<div class="row">'+mbCelda_('Clave',m.clave,'flex:1.2').replace('class="c"','class="c big"')+mbCelda_('Descripción',m.desc,'flex:2.6').replace('class="c"','class="c big"')+mbCelda_('Lote',m.lote,'flex:1.2').replace('class="c"','class="c big"')+'</div>';
   let medio;
   if(!kit){
     medio='<div class="row">'+mbCelda_('Unidad',m.unidad,'flex:.6')+mbCelda_('Caducidad (si aplica)','','flex:.8')+'</div>'+
-      '<div class="cnt"><div class="ttl"><span>1er CONTEO<br><span class="sm">contador</span></span></div><div class="p"><i>Cantidad</i></div><div style="flex:1.4"><i>Contador · firma</i></div></div>'+
-      '<div class="cnt"><div class="ttl"><span>2º CONTEO<br><span class="sm">verificador</span></span></div><div class="p"><i>Cantidad</i></div><div style="flex:1.4"><i>Verificador · firma</i></div></div>';
+      '<div class="cnt"><div class="ttl"><span>1er CONTEO<br><span class="sm">contador</span></span></div><div class="p"><i>Cantidad</i></div><div style="flex:1.4"><i>Contador · antefirma</i></div></div>'+
+      '<div class="cnt"><div class="ttl"><span>2º CONTEO<br><span class="sm">verificador</span></span></div><div class="p"><i>Cantidad</i></div><div style="flex:1.4"><i>Verificador · antefirma</i></div></div>';
   }else{
     const filas=[1,2,3].map(function(){return '<tr><td>&nbsp;</td><td></td></tr>';}).join('');
     medio='<table><tr><th style="width:70%">Parte (envase, tapa, canica, acrílico…)</th><th>Cant. contada</th></tr>'+filas+'</table>'+
-      '<div class="res"><div class="c" style="flex:1.2"><i>Contador · firma</i></div><div class="c" style="flex:1.2"><i>Verificador · firma</i></div><div class="c" style="flex:.8"><i>Piezas</i></div></div>';
+      '<div class="res"><div class="c" style="flex:1.2"><i>Contador · antefirma</i></div><div class="c" style="flex:1.2"><i>Verificador · antefirma</i></div><div class="c" style="flex:.8"><i>Piezas</i></div></div>';
   }
   const pie='<div class="pie"><div class="c" style="flex:1"><i>Observaciones</i></div></div>';
   return '<div class="mb"><div class="cuerpo">'+cuerpoTop+medio+pie+'</div>'+talon+'</div>';
@@ -5740,13 +5740,13 @@ function htmlMarbeteZebra_(m,kit,titulo){
     '';
   let cuerpo;
   if(!kit){
-    cuerpo='<div class="ztab"><div class="ztr zth"><span class="n"></span><span>CANTIDAD</span><span>CONTÓ · FIRMA</span></div>'+
+    cuerpo='<div class="ztab"><div class="ztr zth"><span class="n"></span><span>CANTIDAD</span><span>CONTÓ · ANTEFIRMA</span></div>'+
       '<div class="ztr"><span class="n">1</span><span></span><span></span></div>'+
       '<div class="ztr"><span class="n">2</span><span></span><span></span></div></div>';
   }else{
     const f=[1,2,3].map(function(){return '<div class="ztr"><span class="p"></span><span></span></div>';}).join('');
-    cuerpo='<div class="ztab zk"><div class="ztr zth"><span class="p">PARTE</span><span>CANTIDAD CONTADA</span></div>'+f+
-      '<div class="ztr zfirma"><span class="p2">Contó:</span><span class="p3">Verificó:</span></div></div>';
+    cuerpo='<div class="ztab zk"><div class="ztr zth"><span class="p">PARTE (ENVASE, TAPA, CANICA…)</span><span>CANTIDAD CONTADA</span></div>'+f+
+      '<div class="ztr zfirma"><span class="p2">Contó (antefirma):</span><span class="p3">Verificó (antefirma):</span></div></div>';
   }
   return '<div class="z"><div class="zm">'+cabeza+cuerpo+'</div></div>';
 }
