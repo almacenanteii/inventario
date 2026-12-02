@@ -1312,7 +1312,7 @@ ACTUAL.forEach(r=>{
 // ALL_A built dynamically in buildAllA()
 
 let fInvSinUbic=false;
-let tab='inv',fInv='TODOS',fAbc='TODOS',fEmb='TODOS',sInv='',sAbc='',sEmb='';
+let tab='inv',fInv='TODOS',fAbc='TODOS',fEmb='TODOS',fEmbSel=new Set(),sInv='',sAbc='',sEmb='';
 // Ubicaciones bloqueadas (ocupadas por otro departamento, no por tu
 // inventario) -- se cargan aparte de ubicMap, nunca se mezclan con las
 // ubicaciones reales de clave/lote para no afectar huérfanas/conflictos.
@@ -8742,7 +8742,7 @@ function getFiltEmb(){
   return (EMB_LOADED||[]).filter(function(r){
     const alm=(r.almacen||'').toUpperCase();
     if(EMB_ALMACENES.indexOf(alm)===-1)return false;
-    if(fEmb!=='TODOS'&&alm!==fEmb)return false;
+    if(fEmbSel.size&&!fEmbSel.has(alm))return false;
     if(q&&!smartMatch(r.clave,sEmb)&&!smartMatch(r.desc,sEmb)&&!smartMatch(r.lote,sEmb)&&!(ubicMap[r.clave+'|'+r.lote]||[]).some(function(u){return ubicMatchQuery_(u.ubicacion,sEmb);}))return false;
     return true;
   });
@@ -11957,7 +11957,20 @@ document.querySelectorAll('#fi-cic .chip').forEach(function(c){c.addEventListene
 
 document.getElementById('search-emb').addEventListener('input',function(){sEmb=this.value;renderEmb();});
 if(document.getElementById('search-car')) document.getElementById('search-car').addEventListener('input',function(){sCar=this.value;renderCar();});
-document.querySelectorAll('#fi-emb .chip').forEach(function(c){c.addEventListener('click',function(){fEmb=this.dataset.f;document.querySelectorAll('#fi-emb .chip').forEach(function(x){x.classList.remove('active','a-emb');});this.classList.add('active');renderEmb();});});
+// Almacenes de Embarques: se pueden marcar varios a la vez ("Todos" = ninguno
+// marcado). Tocar uno lo suma o lo quita; si quedan todos sin marcar vuelve a Todos.
+document.querySelectorAll('#fi-emb .chip').forEach(function(c){c.addEventListener('click',function(){
+  const f=this.dataset.f;
+  if(f==='TODOS')fEmbSel.clear();
+  else if(fEmbSel.has(f))fEmbSel.delete(f);
+  else fEmbSel.add(f);
+  fEmb=fEmbSel.size===1?Array.from(fEmbSel)[0]:'TODOS';
+  document.querySelectorAll('#fi-emb .chip').forEach(function(x){
+    const on=x.dataset.f==='TODOS'?fEmbSel.size===0:fEmbSel.has(x.dataset.f);
+    x.classList.toggle('active',on);x.classList.toggle('a-emb',on);
+  });
+  renderEmb();
+});});
 document.querySelectorAll('#fi-emb-sub .chip').forEach(function(c){c.addEventListener('click',function(){switchEmbSub(this.dataset.sub);});});
 if(document.getElementById('search-salida')) document.getElementById('search-salida').addEventListener('input',function(){sSalida=this.value;renderSalidaEmbarque();});
 document.querySelectorAll('#fi-salida .chip').forEach(function(c){c.addEventListener('click',function(){fSalida=this.dataset.sf;document.querySelectorAll('#fi-salida .chip').forEach(function(x){x.classList.remove('a-emb');});this.classList.add('a-emb');renderSalidaEmbarque();});});
