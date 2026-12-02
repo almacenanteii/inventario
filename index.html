@@ -5807,6 +5807,7 @@ function abrirMarbetes(){
     '<input type="radio" name="mb-tipo" value="kit" checked hidden><input type="radio" name="mb-cont" value="blanco" checked hidden>'+
     '<div style="display:flex;gap:8px"><div style="flex:1"><div style="'+lb+'">Primer folio</div><input type="number" id="mb-ini" min="1" value="'+(ult+1)+'" style="'+inp+'"></div>'+
     '<div style="flex:1" id="mb-cant-wrap"><div style="'+lb+'">Cantidad (en blanco)</div><input type="number" id="mb-cant" min="1" max="500" value="30" style="'+inp+'"></div></div>'+
+    '<div style="'+lb+'">Reimprimir folios específicos <span style="font-weight:400">(opcional · ej. 25, 27-80)</span></div><input type="text" id="mb-lista" placeholder="Déjalo vacío para folios nuevos" autocomplete="off" style="'+inp+'">'+
     '<div style="margin-top:8px;padding:8px 10px;border-radius:8px;background:#FFF3E0;border:1px solid #FFCC80;font-size:12px;color:#5D4037"><b>Último folio impreso: '+(ult?folioMbTxt_(ult):'ninguno')+'</b>'+(histTxt?'<div style="font-size:11px;margin-top:4px;color:#795548">Impresiones anteriores:<br>'+histTxt+'</div>':'')+'</div>'+
     '<div id="mb-dup" style="display:none;margin-top:8px;padding:8px 10px;border-radius:8px;background:#FFEBEE;border:1px solid #EF9A9A;font-size:12px;font-weight:700;color:#C62828"></div>'+
     '<input type="hidden" id="mb-tit" value="INVENTARIO FÍSICO DICIEMBRE 2026">'+
@@ -5816,7 +5817,47 @@ function abrirMarbetes(){
   document.body.appendChild(overlay);
   const q=function(n){return overlay.querySelector('input[name="'+n+'"]:checked').value;};
   const total=function(){return q('mb-cont')==='sel'?sel.length:(parseInt(overlay.querySelector('#mb-cant').value,10)||0);};
+  // Lista de reimpresión: "25, 27-80" -> [25,27,28,...,80]; null si no se entiende.
+  const lista=function(){
+    const t=overlay.querySelector('#mb-lista').value.trim();
+    if(!t)return [];
+    const set={};
+    const partes=t.split(/[\s,;]+/).filter(Boolean);
+    for(let i=0;i<partes.length;i++){
+      const m=/^(\d+)(?:\s*[-–a]\s*(\d+))?$/.exec(partes[i]);
+      if(!m)return null;
+      const a=parseInt(m[1],10),b=m[2]?parseInt(m[2],10):a;
+      if(a<1||b<a||b-a>500)return null;
+      for(let x=a;x<=b;x++)set[x]=1;
+    }
+    return Object.keys(set).map(Number).sort(function(x,y){return x-y;});
+  };
+  const rangosTxt=function(l){
+    const out=[];let a=l[0],p=l[0];
+    for(let i=1;i<=l.length;i++){
+      if(i<l.length&&l[i]===p+1){p=l[i];continue;}
+      out.push(a===p?folioMbTxt_(a):folioMbTxt_(a)+'–'+folioMbTxt_(p));
+      a=p=l[i];
+    }
+    return out.join(', ');
+  };
   const refrescar=function(){
+    const re=lista();
+    const ok0=overlay.querySelector('#mb-ok'),res0=overlay.querySelector('#mb-res'),dup0=overlay.querySelector('#mb-dup');
+    const reimp=re===null||re.length>0;
+    overlay.querySelector('#mb-ini').disabled=reimp;overlay.querySelector('#mb-cant').disabled=reimp;
+    overlay.querySelector('#mb-ini').style.opacity=overlay.querySelector('#mb-cant').style.opacity=reimp?'.4':'1';
+    if(reimp){
+      const valido=re!==null&&re.length>0&&re.length<=500;
+      ok0.disabled=!valido;ok0.style.opacity=valido?'1':'.45';
+      dup0.style.display=valido?'block':'none';
+      dup0.style.background='#E3F2FD';dup0.style.borderColor='#90CAF9';dup0.style.color='#1565C0';
+      dup0.textContent='🔁 Reimpresión: se imprimen otra vez estos folios y NO cambia el último folio impreso. Destruye las hojas viejas de esos folios para que no queden dos iguales.';
+      const hj=q('mb-fmt')==='carta'?' · '+Math.ceil((re||[]).length/2)+' hojas':' · '+(re||[]).length+' etiquetas';
+      res0.textContent=valido?('Folios '+rangosTxt(re)+' ('+re.length+' marbete'+(re.length===1?'':'s')+')'+hj):'No entiendo la lista. Usa números y rangos, ej. 25, 27-80';
+      return;
+    }
+    dup0.style.background='#FFEBEE';dup0.style.borderColor='#EF9A9A';dup0.style.color='#C62828';
     overlay.querySelector('#mb-cant-wrap').style.display=q('mb-cont')==='sel'?'none':'block';
     const n=total(),ini=parseInt(overlay.querySelector('#mb-ini').value,10)||0;
     const ok=overlay.querySelector('#mb-ok');
@@ -5831,6 +5872,12 @@ function abrirMarbetes(){
   overlay.querySelectorAll('input').forEach(function(i){i.addEventListener('input',refrescar);i.addEventListener('change',refrescar);});
   overlay.querySelector('#mb-cancel').onclick=function(){overlay.remove();};
   overlay.querySelector('#mb-ok').onclick=function(){
+    const re=lista();
+    if(re&&re.length){
+      imprimirMarbetes_(re.map(function(f){return {folio:f};}),q('mb-fmt'),q('mb-tipo')==='kit',overlay.querySelector('#mb-tit').value.trim()||'INVENTARIO FÍSICO');
+      overlay.remove();
+      return;
+    }
     const n=total(),ini=parseInt(overlay.querySelector('#mb-ini').value,10);
     const datos=[];
     for(let i=0;i<n;i++){
