@@ -9161,11 +9161,11 @@ function openEmbResumen(){
     body.innerHTML='<p style="padding:24px 4px;text-align:center;color:var(--gr2);font-size:13px">Aún no has anotado cantidades de tarimas.</p>';
   }else{
     const hayManual=assign.some(function(a){return a.origen==='MANUAL';});
-    body.innerHTML='<table class="emb-resumen-table"><thead><tr><th>Tarima</th><th>Clave</th><th>Descripción</th><th>Lote</th><th>Piezas</th><th>Almacén</th></tr></thead><tbody>'+
+    body.innerHTML='<table class="emb-resumen-table"><thead><tr><th>Tarima</th><th>Clave</th><th>Descripción</th><th>Lote</th><th>Piezas</th><th>Almacén</th><th>Compartida</th></tr></thead><tbody>'+
       assign.map(function(a){
         const claveTxt=(a.origen==='MANUAL'?'⚡ ':'')+a.clave;
         const claveStyle=a.origen==='MANUAL'?' style="color:#E8671A"':'';
-        return '<tr><td class="t-letter">'+a.letter+'</td><td class="t-clave"'+claveStyle+'>'+claveTxt+'</td><td>'+a.desc+'</td><td>'+a.lote+'</td><td>'+fmt(a.piezas)+'</td><td>'+a.almacen+'</td></tr>';
+        return '<tr><td class="t-letter">'+a.letter+'</td><td class="t-clave"'+claveStyle+'>'+claveTxt+'</td><td>'+a.desc+'</td><td>'+a.lote+'</td><td>'+fmt(a.piezas)+'</td><td>'+a.almacen+'</td><td style="text-align:center">'+(a.compartida?'🔗 Sí':'')+'</td></tr>';
       }).join('')+
       '</tbody></table>'+
       (hayManual?'<div style="padding:8px 4px 0;font-size:11px;color:#E8671A;font-weight:700">⚡ Agregado a mano — aún no está en sistema</div>':'');
@@ -9194,9 +9194,9 @@ function exportarEmbTarimasExcel(){
     const s=String(v==null?'':v);
     return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s;
   };
-  const encabezado=['Tarima','Clave','Descripción','Lote','Piezas','Almacén','Agregado manual'];
+  const encabezado=['Tarima','Clave','Descripción','Lote','Piezas','Almacén','Agregado manual','Compartida'];
   const filas=assign.map(function(a){
-    return [a.num,a.clave,a.desc,a.lote,a.piezas,a.almacen,a.origen==='MANUAL'?'Sí':'No'].map(escCsv).join(',');
+    return [a.num,a.clave,a.desc,a.lote,a.piezas,a.almacen,a.origen==='MANUAL'?'Sí':'No',a.compartida?'Sí':'No'].map(escCsv).join(',');
   });
   const csv='﻿'+encabezado.join(',')+'\r\n'+filas.join('\r\n');
   const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
@@ -9224,7 +9224,8 @@ function imprimirEmbResumen(){
       '<td>'+a.desc+'</td>'+
       '<td style="font-family:monospace;text-align:center">'+a.lote+'</td>'+
       '<td style="text-align:center;font-weight:700">'+fmt(a.piezas)+'</td>'+
-      '<td style="text-align:center">'+a.almacen+'</td></tr>';
+      '<td style="text-align:center">'+a.almacen+'</td>'+
+      '<td style="text-align:center">'+(a.compartida?'🔗 Sí':'')+'</td></tr>';
   }).join('');
   const win=window.open('','_blank');
   if(!win)return;
@@ -9240,7 +9241,7 @@ function imprimirEmbResumen(){
         '<div class="sub" style="margin:2px 0 0">Generado: '+new Date().toLocaleString('es-MX')+' · Total: '+new Set(assign.map(function(a){return a.num;})).size+' tarimas</div>'+
       '</div>'+
     '</div>'+
-    '<table><thead><tr><th>Tarima</th><th>Clave</th><th>Descripción</th><th>Lote</th><th>Piezas</th><th>Almacén</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+    '<table><thead><tr><th>Tarima</th><th>Clave</th><th>Descripción</th><th>Lote</th><th>Piezas</th><th>Almacén</th><th>Compartida</th></tr></thead><tbody>'+rows+'</tbody></table>'+
     (hayManual?'<div class="nota-manual">⚡ Agregado a mano — producto ya en almacén pero aún no reflejado en el sistema (SAI)</div>':'')+
     '<script>window.onload=function(){window.print();}<\/script>'+
     '</body></html>');
