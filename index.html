@@ -327,7 +327,9 @@ header.h-car{background:var(--rd)}
 .emb-add-input{flex:0 1 110px;padding:9px 10px;border:2px solid var(--bd);border-radius:8px;font-size:15px;font-weight:700;text-align:center;color:var(--gr);outline:none;min-width:0}
 .emb-add-input:focus{border-color:var(--gn)}
 .emb-tarima-add button{background:var(--gn);color:#fff;border:none;border-radius:8px;padding:9px 14px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.emb-tar-sel{flex:1 1 150px;min-width:0;max-width:260px;padding:9px 8px;border:2px solid var(--bd);border-radius:8px;font-size:12px;font-weight:700;color:var(--gr);background:#fff}
 .emb-tarima-sum{font-size:11.5px}
+.salida-lin{font-size:12px;color:var(--gr);margin-top:3px}
 .salida-card{display:flex;align-items:center;gap:10px}
 .salida-card-sel{border-left-color:var(--gn);background:#F4FBF4}
 .salida-chk-wrap{flex:0 0 auto}
@@ -8674,9 +8676,9 @@ function guardarPtManual(){
   // dejó la cantidad vacía, no hay nada que agregar todavía -- el lote
   // queda listo para capturarla después con "+ Tarima".
   if(cantidad>0){
-    const tempIdTar='tmp-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);
+    const tempIdTar=idTarimaNuevo_();
     TARIMAS_LOADED.push({id:tempIdTar,clave:clave,descripcion:desc,lote:lote,almacen:ptManualAlm,piezas:cantidad,origen:'MANUAL',fechaCreacion:fechaHoyTxt_(),estado:'PENDIENTE',fechaSalida:''});
-    fetch(APPS_URL,{method:'POST',mode:'no-cors',body:JSON.stringify({accion:'crear_tarima',clave:clave,descripcion:desc,lote:lote,almacen:ptManualAlm,piezas:cantidad,origen:'MANUAL'})})
+    fetch(APPS_URL,{method:'POST',mode:'no-cors',body:JSON.stringify({accion:'crear_tarima',id:tempIdTar,clave:clave,descripcion:desc,lote:lote,almacen:ptManualAlm,piezas:cantidad,origen:'MANUAL'})})
       .catch(function(e){console.error('Error creando tarima (PT manual):',e);});
     setTimeout(function(){loadTarimasData_().then(function(){if(embSub==='armar')recalcEmbLetters();});},1500);
   }
@@ -8838,6 +8840,7 @@ function renderEmb(){
             +'<div class="emb-tarima-chips"></div>'
             +'<div class="emb-tarima-add">'
               +'<input type="number" min="0" step="any" inputmode="decimal" class="emb-add-input" placeholder="piezas físicas..." onkeydown="if(event.key===\'Enter\'){event.preventDefault();addEmbTarima(this.nextElementSibling);}">'
+              +'<select class="emb-tar-sel" title="¿Nueva tarima o sumar a una que ya tiene otro lote?" style="display:none"><option value="">Nueva tarima</option></select>'
               +'<button type="button" onclick="addEmbTarima(this)">+ Tarima</button>'
             +'</div>'
             +'<div class="emb-tarima-sum"></div>'
@@ -8854,6 +8857,10 @@ function renderEmb(){
 function recalcEmbLetters(){
   let counter=0;
   const assign=[];
+  const letraGrupo={};   // grupo -> {letter,num}
+  const pendientes=(TARIMAS_LOADED||[]).filter(function(t){return t.estado==='PENDIENTE';});
+  const tamGrupo={};pendientes.forEach(function(t){const k=tarGrupo_(t);tamGrupo[k]=(tamGrupo[k]||0)+1;});
+  const infoGrupo={};    // grupo -> {pz,claves,loteKeys}
   // Escopado a #list-emb: Inventario ahora también usa .emb-lote-row para
   // sus propios lotes (fusión con Carátulas) -- sin este scope, esos
   // lotes de Inventario se colarían aquí y correrían mal las letras de
@@ -8870,11 +8877,15 @@ function recalcEmbLetters(){
     let chipsHtml='';
     let sum=0;
     arr.forEach(function(t){
-      counter++;
-      const L=embLetter(counter);
+      const gk=tarGrupo_(t);
+      if(!letraGrupo[gk]){counter++;letraGrupo[gk]={letter:embLetter(counter),num:counter};}
+      const L=letraGrupo[gk].letter;
       sum+=t.piezas;
-      assign.push({letter:L,num:counter,clave:clave,desc:row.dataset.desc,lote:lote,almacen:almacen,piezas:t.piezas,origen:t.origen||''});
-      chipsHtml+='<span class="emb-tar-chip">Tarima '+L+': '+fmt(t.piezas)+' pz<span class="x" onclick="removeEmbTarima(this)" data-id="'+escAttr(t.id)+'">✕</span></span>';
+      const ig=infoGrupo[gk]||(infoGrupo[gk]={pz:0,claves:{},loteKeys:{}});
+      ig.pz+=t.piezas;ig.claves[clave]=1;ig.loteKeys[clave+'|'+lote+'|'+almacen]=1;
+      assign.push({letter:L,num:letraGrupo[gk].num,clave:clave,desc:row.dataset.desc,lote:lote,almacen:almacen,piezas:t.piezas,origen:t.origen||'',compartida:tamGrupo[gk]>1});
+      const comp=tamGrupo[gk]>1;
+      chipsHtml+='<span class="emb-tar-chip"'+(comp?' title="Tarima compartida con otro lote" style="border-color:#1565C0"':'')+'>Tarima '+L+(comp?' 🔗':'')+': '+fmt(t.piezas)+' pz<span class="x" onclick="removeEmbTarima(this)" data-id="'+escAttr(t.id)+'">✕</span></span>';
     });
     if(chipsEl) chipsEl.innerHTML=chipsHtml;
 
@@ -8894,6 +8905,21 @@ function recalcEmbLetters(){
     }
   });
   window._embAssign=assign;
+  // Selector "¿Nueva tarima o sumar a una existente?" de cada lote: lista las
+  // tarimas pendientes que aún no llevan este lote.
+  const opciones=Object.keys(letraGrupo).filter(function(k){return k.indexOf('tmp-')!==0;}).sort(function(a,b){return letraGrupo[a].num-letraGrupo[b].num;});
+  document.querySelectorAll('#list-emb .emb-lote-row').forEach(function(row){
+    const sel=row.querySelector('.emb-tar-sel');if(!sel)return;
+    const lk=row.dataset.clave+'|'+row.dataset.lote+'|'+row.dataset.almacen;
+    const previo=sel.value;
+    const disp=opciones.filter(function(k){return !infoGrupo[k].loteKeys[lk];});
+    sel.innerHTML='<option value="">Nueva tarima</option>'+disp.map(function(k){
+      const cl=Object.keys(infoGrupo[k].claves).join(', ');
+      return '<option value="'+escAttr(k)+'">Sumar a tarima '+letraGrupo[k].letter+' ('+fmt(infoGrupo[k].pz)+' pz · '+escAttr(cl)+')</option>';
+    }).join('');
+    if(previo&&disp.indexOf(previo)!==-1)sel.value=previo;
+    sel.style.display=disp.length?'':'none';
+  });
   const kT=document.getElementById('k-emb-tarimas'); if(kT)kT.textContent=counter.toLocaleString('en-US');
   const barEl=document.getElementById('bar-emb');
   if(barEl)barEl.textContent=embItemsCount+' artículos · '+embLotesCount+' lotes · '+counter+' tarima'+(counter!==1?'s':'');
@@ -8940,6 +8966,11 @@ function recalcEmbCompletas_(){
   });
 }
 
+// Una tarima puede llevar varios lotes: cada lote es un registro aparte, y los
+// que comparten tarima tienen el mismo "grupo" (el id del primero). Un registro
+// sin grupo es su propia tarima.
+function tarGrupo_(t){return t.grupo||t.id;}
+function idTarimaNuevo_(){return 'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
 // Crea una tarima NUEVA (persistente en el Sheet, no en localStorage) --
 // optimista: se ve en pantalla de inmediato con un id temporal, y a los
 // ~1.5s se refresca en vivo para quedarse con el id real del servidor
@@ -8954,12 +8985,15 @@ function addEmbTarima(btn){
   const v=parseFloat(inp.value);
   if(!v||v<=0){ inp.focus(); return; }
   const clave=row.dataset.clave,lote=row.dataset.lote,almacen=row.dataset.almacen,desc=row.dataset.desc,origen=row.dataset.origen||'';
-  const tempId='tmp-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);
-  TARIMAS_LOADED.push({id:tempId,clave:clave,descripcion:desc,lote:lote,almacen:almacen,piezas:v,origen:origen,fechaCreacion:fechaHoyTxt_(),estado:'PENDIENTE',fechaSalida:''});
+  const selT=wrap.querySelector('.emb-tar-sel');
+  const grupo=selT?selT.value:'';
+  const tempId=idTarimaNuevo_();
+  TARIMAS_LOADED.push({id:tempId,clave:clave,descripcion:desc,lote:lote,almacen:almacen,piezas:v,origen:origen,fechaCreacion:fechaHoyTxt_(),estado:'PENDIENTE',fechaSalida:'',grupo:grupo});
+  if(selT)selT.value='';
   inp.value='';
   recalcEmbLetters();
   inp.focus();
-  fetch(APPS_URL,{method:'POST',mode:'no-cors',body:JSON.stringify({accion:'crear_tarima',clave:clave,descripcion:desc,lote:lote,almacen:almacen,piezas:v,origen:origen})})
+  fetch(APPS_URL,{method:'POST',mode:'no-cors',body:JSON.stringify({accion:'crear_tarima',id:tempId,grupo:grupo,clave:clave,descripcion:desc,lote:lote,almacen:almacen,piezas:v,origen:origen})})
     .catch(function(e){console.error('Error creando tarima:',e);});
   setTimeout(function(){loadTarimasData_().then(function(){if(embSub==='armar')recalcEmbLetters();});},1500);
 }
@@ -9007,50 +9041,81 @@ function getFiltSalida(){
     return a.clave.localeCompare(b.clave)||String(a.lote||'').localeCompare(String(b.lote||''));
   });
 }
+// Una "tarima" en Salida puede tener varios registros (varios lotes sobre la
+// misma tarima, mismo grupo). Se muestra una tarjeta por tarima y su casilla
+// marca/desmarca todos sus lotes juntos.
+function gruposSalida_(rows){
+  const estado=fSalida==='HISTORIAL'?'SALIO':'PENDIENTE';
+  const orden=[],vistos={};
+  rows.forEach(function(t){const k=tarGrupo_(t);if(!vistos[k]){vistos[k]=1;orden.push(k);}});
+  return orden.map(function(k){
+    const recs=(TARIMAS_LOADED||[]).filter(function(t){return t.estado===estado&&tarGrupo_(t)===k;});
+    return {key:k,recs:recs,pz:recs.reduce(function(s,t){return s+(t.piezas||0);},0)};
+  });
+}
 function renderSalidaEmbarque(){
   const rows=getFiltSalida();
-  const kT=document.getElementById('k-salida-tarimas'); if(kT)kT.textContent=rows.length.toLocaleString('en-US');
-  const totalPz=rows.reduce(function(s,t){return s+(t.piezas||0);},0);
+  const grupos=gruposSalida_(rows);
+  const kT=document.getElementById('k-salida-tarimas'); if(kT)kT.textContent=grupos.length.toLocaleString('en-US');
+  const totalPz=grupos.reduce(function(s,g){return s+g.pz;},0);
   const kP=document.getElementById('k-salida-piezas'); if(kP)kP.textContent=fmt(totalPz);
   // Si cambiaste de filtro (Pendientes <-> Historial) o buscaste algo que
   // ya no incluye una tarima que tenías marcada, se le quita la marca --
   // así "Confirmar salida" nunca actúa sobre algo que ya no ves en pantalla.
-  const idsVisibles=new Set(rows.map(function(t){return t.id;}));
+  const idsVisibles=new Set();grupos.forEach(function(g){g.recs.forEach(function(t){idsVisibles.add(t.id);});});
   Array.from(salidaSel).forEach(function(id){ if(!idsVisibles.has(id))salidaSel.delete(id); });
-  const selPz=rows.reduce(function(s,t){return s+(salidaSel.has(t.id)?(t.piezas||0):0);},0);
-  const kSel=document.getElementById('k-salida-sel'); if(kSel)kSel.textContent=salidaSel.size.toLocaleString('en-US');
-  const kSelPz=document.getElementById('k-salida-sel-pz'); if(kSelPz)kSelPz.textContent=salidaSel.size?fmt(selPz)+' pz para confirmar salida':'para confirmar salida';
+  const selPz=grupos.reduce(function(s,g){return s+g.recs.reduce(function(x,t){return x+(salidaSel.has(t.id)?(t.piezas||0):0);},0);},0);
+  const nSelG=grupos.filter(function(g){return g.recs.some(function(t){return salidaSel.has(t.id);});}).length;
+  const kSel=document.getElementById('k-salida-sel'); if(kSel)kSel.textContent=nSelG.toLocaleString('en-US');
+  const kSelPz=document.getElementById('k-salida-sel-pz'); if(kSelPz)kSelPz.textContent=nSelG?fmt(selPz)+' pz para confirmar salida':'para confirmar salida';
   const btn=document.getElementById('btn-confirmar-salida');
   if(btn){
-    btn.textContent='🚛 Confirmar salida ('+salidaSel.size+(salidaSel.size?' · '+fmt(selPz)+' pz':'')+')';
-    btn.disabled=salidaSel.size===0;
+    btn.textContent='🚛 Confirmar salida ('+nSelG+(nSelG?' · '+fmt(selPz)+' pz':'')+')';
+    btn.disabled=nSelG===0;
     btn.classList.toggle('hidden',fSalida!=='PENDIENTES');
   }
-  const barEl=document.getElementById('bar-salida'); if(barEl)barEl.textContent=rows.length+' tarima'+(rows.length===1?'':'s')+' · '+fmt(totalPz)+' pz';
+  const barEl=document.getElementById('bar-salida'); if(barEl)barEl.textContent=grupos.length+' tarima'+(grupos.length===1?'':'s')+' · '+fmt(totalPz)+' pz';
 
   const list=document.getElementById('list-salida'),empty=document.getElementById('empty-salida');
   if(!list)return;
-  if(!rows.length){
+  if(!grupos.length){
     list.innerHTML='';
     if(empty)empty.classList.remove('hidden');
     return;
   }
   if(empty)empty.classList.add('hidden');
   const esPendientes=fSalida==='PENDIENTES';
-  list.innerHTML=rows.map(function(t){
-    const marcada=salidaSel.has(t.id);
-    return '<div class="card salida-card'+(marcada?' salida-card-sel':'')+'">'
-      +(esPendientes?'<label class="salida-chk-wrap"><input type="checkbox" '+(marcada?'checked':'')+' onchange="toggleSalidaSel(\''+escAttr(t.id)+'\')"></label>':'')
-      +'<div class="salida-info">'
-        +'<div class="card-row1"><span class="clave c-gn">'+escAttr(t.clave)+'</span><span class="pill p-gn">'+fmt(t.piezas)+' pz</span></div>'
+  list.innerHTML=grupos.map(function(g){
+    const marcada=g.recs.every(function(t){return salidaSel.has(t.id);});
+    const k=escAttr(g.key);
+    let info;
+    if(g.recs.length===1){
+      const t=g.recs[0];
+      info='<div class="card-row1"><span class="clave c-gn">'+escAttr(t.clave)+'</span><span class="pill p-gn">'+fmt(t.piezas)+' pz</span></div>'
         +'<div class="desc">'+escAttr(t.descripcion)+'</div>'
-        +'<div class="card-meta">Lote '+escAttr(t.lote)+' · '+escAttr(t.almacen)+' · creada '+escAttr(t.fechaCreacion)+(t.fechaSalida?' · salió '+escAttr(t.fechaSalida):'')+'</div>'
-      +'</div>'
-      +(!esPendientes?'<span class="dev-del" style="color:#8D6E00" onclick="deshacerSalidaTarima(\''+escAttr(t.id)+'\')">↩️ Deshacer</span>':'')
+        +'<div class="card-meta">Lote '+escAttr(t.lote)+' · '+escAttr(t.almacen)+' · creada '+escAttr(t.fechaCreacion)+(t.fechaSalida?' · salió '+escAttr(t.fechaSalida):'')+'</div>';
+    }else{
+      const t0=g.recs[0];
+      info='<div class="card-row1"><span class="clave c-gn">🔗 Tarima compartida · '+g.recs.length+' lotes</span><span class="pill p-gn">'+fmt(g.pz)+' pz</span></div>'
+        +g.recs.map(function(t){return '<div class="salida-lin"><b>'+escAttr(t.clave)+'</b> · lote '+escAttr(t.lote)+' · '+escAttr(t.almacen)+' · <b>'+fmt(t.piezas)+' pz</b><br><span style="color:var(--gr2);font-size:11px">'+escAttr(t.descripcion)+'</span></div>';}).join('')
+        +'<div class="card-meta">creada '+escAttr(t0.fechaCreacion)+(t0.fechaSalida?' · salió '+escAttr(t0.fechaSalida):'')+'</div>';
+    }
+    return '<div class="card salida-card'+(marcada?' salida-card-sel':'')+'">'
+      +(esPendientes?'<label class="salida-chk-wrap"><input type="checkbox" '+(marcada?'checked':'')+' onchange="toggleSalidaGrupo_(\''+k+'\')"></label>':'')
+      +'<div class="salida-info">'+info+'</div>'
+      +(!esPendientes?'<span class="dev-del" style="color:#8D6E00" onclick="deshacerSalidaGrupo_(\''+k+'\')">↩️ Deshacer</span>':'')
     +'</div>';
   }).join('');
 }
+function toggleSalidaGrupo_(key){
+  const recs=(TARIMAS_LOADED||[]).filter(function(t){return t.estado==='PENDIENTE'&&tarGrupo_(t)===key;});
+  const todas=recs.every(function(t){return salidaSel.has(t.id);});
+  recs.forEach(function(t){if(todas)salidaSel.delete(t.id);else salidaSel.add(t.id);});
+  renderSalidaEmbarque();
+}
 function toggleSalidaSel(id){
+  const t=(TARIMAS_LOADED||[]).find(function(x){return x.id===id;});
+  if(t)return toggleSalidaGrupo_(tarGrupo_(t));
   if(salidaSel.has(id))salidaSel.delete(id);else salidaSel.add(id);
   renderSalidaEmbarque();
 }
@@ -9060,13 +9125,22 @@ function toggleSalidaSel(id){
 function confirmarSalidaTarimas(){
   if(!salidaSel.size)return;
   const ids=Array.from(salidaSel);
-  if(!confirm('¿Confirmar la salida de '+ids.length+' tarima'+(ids.length===1?'':'s')+'? Dejarán de verse como pendientes en Armar Embarques.'))return;
+  const nGr=new Set(ids.map(function(id){const t=(TARIMAS_LOADED||[]).find(function(x){return x.id===id;});return t?tarGrupo_(t):id;})).size;
+  if(!confirm('¿Confirmar la salida de '+nGr+' tarima'+(nGr===1?'':'s')+'? Dejarán de verse como pendientes en Armar Embarques.'))return;
   const fecha=fechaHoyTxt_();
   (TARIMAS_LOADED||[]).forEach(function(t){ if(ids.indexOf(t.id)!==-1){ t.estado='SALIO'; t.fechaSalida=fecha; } });
   salidaSel=new Set();
   renderSalidaEmbarque();
   fetch(APPS_URL,{method:'POST',mode:'no-cors',body:JSON.stringify({accion:'salida_tarima',ids:ids,marcar:true})})
     .catch(function(e){console.error('Error confirmando salida de tarimas:',e);});
+}
+function deshacerSalidaGrupo_(key){
+  const recs=(TARIMAS_LOADED||[]).filter(function(t){return t.estado==='SALIO'&&tarGrupo_(t)===key;});
+  if(!recs.length)return;
+  recs.forEach(function(t){t.estado='PENDIENTE';t.fechaSalida='';});
+  renderSalidaEmbarque();
+  fetch(APPS_URL,{method:'POST',mode:'no-cors',body:JSON.stringify({accion:'salida_tarima',ids:recs.map(function(t){return t.id;}),marcar:false})})
+    .catch(function(e){console.error('Error deshaciendo salida de tarima:',e);});
 }
 function deshacerSalidaTarima(id){
   const t=(TARIMAS_LOADED||[]).find(function(x){return x.id===id;});
@@ -9097,7 +9171,8 @@ function openEmbResumen(){
       (hayManual?'<div style="padding:8px 4px 0;font-size:11px;color:#E8671A;font-weight:700">⚡ Agregado a mano — aún no está en sistema</div>':'');
   }
   const cnt=document.getElementById('emb-resumen-count');
-  if(cnt)cnt.textContent=assign.length+' tarima'+(assign.length!==1?'s':'');
+  const nTarR=new Set(assign.map(function(a){return a.num;})).size;
+  if(cnt)cnt.textContent=nTarR+' tarima'+(nTarR!==1?'s':'');
   const modal=document.getElementById('modal-emb-resumen');
   if(modal)modal.style.display='flex';
 }
@@ -9162,7 +9237,7 @@ function imprimirEmbResumen(){
     '<div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">'+
       '<img src="'+LOGO_ANTEII_B64+'" style="height:110px;width:auto;display:block" alt="Anteii Laboratorios">'+
       '<div><h1 style="margin:0">🚚 Lista de tarimas · Embarque</h1>'+
-        '<div class="sub" style="margin:2px 0 0">Generado: '+new Date().toLocaleString('es-MX')+' · Total: '+assign.length+' tarimas</div>'+
+        '<div class="sub" style="margin:2px 0 0">Generado: '+new Date().toLocaleString('es-MX')+' · Total: '+new Set(assign.map(function(a){return a.num;})).size+' tarimas</div>'+
       '</div>'+
     '</div>'+
     '<table><thead><tr><th>Tarima</th><th>Clave</th><th>Descripción</th><th>Lote</th><th>Piezas</th><th>Almacén</th></tr></thead><tbody>'+rows+'</tbody></table>'+
