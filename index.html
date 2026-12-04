@@ -2612,10 +2612,10 @@ function cieCancelarFolio_(){
   if(!folio||folio<1)return cieMsg_('Escribe el número de folio que quieres cancelar.');
   const ex=conteoFis.find(function(r){return Number(r.folio)===folio;});
   if(ex&&ex.cancelado)return cieMsg_('El folio '+ciePz_(folio)+' ya está cancelado.');
-  const motivo=prompt('Motivo de la cancelación del folio '+ciePz_(folio)+(ex?' (hoy tiene '+ex.clave+' · '+ex.lote+' · '+fmt(ex.piezas)+' pz)':'')+':','Marbete dañado');
+  const motivo=prompt('Motivo de la cancelación del folio '+ciePz_(folio)+(ex?' (hoy tiene '+ex.clave+' · '+ex.lote+' · '+fmt(ex.piezas)+' pz)':'')+':','Error de dato');
   if(motivo===null)return;
   const fecha=new Date().toLocaleString('es-MX');
-  const row={folio:folio,almacen:'',ubicacion:'',clave:'',lote:'',piezas:0,partes:'',contador:'',verificador:'',fecha:fecha,capturo:localStorage.getItem('cic_nombre')||'',cancelado:true,motivo:motivo.trim()||'Cancelado'};
+  const row={folio:folio,almacen:'',ubicacion:'',clave:'',lote:'',piezas:0,partes:'',contador:'',verificador:'',fecha:fecha,capturo:localStorage.getItem('cic_nombre')||'',cancelado:true,motivo:motivo.trim()||'Error de dato'};
   conteoFis=conteoFis.filter(function(r){return Number(r.folio)!==folio;});
   conteoFis.push(row);cieOpt_[folio]={row:row,t:Date.now()};delete cieDel_[folio];
   fetch(APPS_URL,{method:'POST',mode:'no-cors',body:JSON.stringify(Object.assign({accion:'conteo_folio'},row))})
