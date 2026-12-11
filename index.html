@@ -76,6 +76,8 @@ header.h-inv{background:var(--or)} header.h-abc{background:var(--gn)} header.h-q
 .hdr-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
 .print-menu-wrap{position:relative}
 .print-menu{position:absolute;top:38px;right:0;background:#fff;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.28);padding:6px;min-width:180px;z-index:60;display:flex;flex-direction:column;gap:3px}
+.print-menu button.menu-item.menu-item-main{background:linear-gradient(135deg,#E8671A,#F28C3C);color:#fff;font-size:14px;font-weight:800;padding:14px 14px;box-shadow:0 2px 6px rgba(232,103,26,.35)}
+.print-menu button.menu-item.menu-item-main:hover{background:linear-gradient(135deg,#D55A12,#E8671A)}
 .print-menu button.menu-item{background:#fff;border:none;text-align:left;padding:10px 12px;border-radius:7px;font-size:12.5px;font-weight:700;cursor:pointer;color:#333;width:100%}
 .print-menu button.menu-item:hover{background:#f0f0f0}
 .hdr-top h1{font-size:17px;font-weight:800;color:#fff}
@@ -680,12 +682,11 @@ header.h-dev{background:var(--tl)}
     <div class="print-menu-wrap" id="inv-print-menu-wrap">
       <button id="btn-inv-imprimir-toggle" onclick="toggleImprimirMenuInv(event)" style="background:#fff;color:var(--or);border:2px solid #fff;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:700;cursor:pointer">🖨️ Imprimir ▾ <span id="inv-print-clave-lbl"></span></button>
       <div id="inv-imprimir-menu" class="print-menu hidden">
-        <button class="menu-item" onclick="imprimirFormatoConteoSel();cerrarMenusImprimir()">🖨️ Formato de conteo (clave seleccionada)</button>
+        <button class="menu-item menu-item-main" onclick="imprimirCaratulasLotesSel();cerrarMenusImprimir()">🖨️ Imprimir carátula(s) de lote(s) seleccionados</button>
+        <button class="menu-item menu-item-main" onclick="imprimirFormatoConteoSel();cerrarMenusImprimir()">🖨️ Formato de conteo (clave seleccionada)</button>
         <button class="menu-item" id="btn-inv-etiquetas" onclick="imprimirEtiquetasConteoSel();cerrarMenusImprimir()">🏷️ Etiquetas de conteo (Zebra) de lo seleccionado</button>
         <button class="menu-item" onclick="abrirMarbetes();cerrarMenusImprimir()">📋 Marbetes de inventario (carta / Zebra)</button>
         <button class="menu-item" onclick="abrirEtiquetasUbic();cerrarMenusImprimir()">📍 Etiquetas de ubicación (Zebra)</button>
-        <button class="menu-item" onclick="imprimirClaveCompletaSel();cerrarMenusImprimir()">🖨️ Imprimir clave completa (lotes + ubicaciones)</button>
-        <button class="menu-item" onclick="imprimirCaratulasLotesSel();cerrarMenusImprimir()">🖨️ Imprimir carátula(s) de lote(s) seleccionados</button>
         <button class="menu-item" onclick="imprimirBitacoraUbicaciones();cerrarMenusImprimir()">🖨️ Bitácora de ubicaciones</button>
         <button class="menu-item" id="btn-sinubic-fmt" onclick="imprimirLotesSinUbicacion();cerrarMenusImprimir()">📍 Lotes sin ubicación (imprimir)</button>
         <button class="menu-item" id="btn-sinubic-xls" onclick="exportarLotesSinUbicacion();cerrarMenusImprimir()">📊 Lotes sin ubicación (Excel)</button>
