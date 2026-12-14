@@ -5795,6 +5795,7 @@ function abrirMarbetes(){
   const sel=lotesSeleccionadosMb_();
   let ult=0;try{ult=parseInt(localStorage.getItem('mb_ult_folio')||'0',10)||0;}catch(e){}
   let hist=[];try{hist=JSON.parse(localStorage.getItem('mb_hist')||'[]')||[];}catch(e){}
+  let almUlt='';try{almUlt=localStorage.getItem('mb_alm')||'';}catch(e){}
   const histTxt=hist.slice(-5).reverse().map(function(r){return folioMbTxt_(r.ini)+' al '+folioMbTxt_(r.fin)+' · '+r.fecha;}).join('<br>');
   const overlay=document.createElement('div');
   overlay.id='mb-modal';
@@ -5808,6 +5809,7 @@ function abrirMarbetes(){
     '<label style="display:block;font-size:13px;margin:3px 0"><input type="radio" name="mb-fmt" value="carta" checked> Hoja carta · 2 por hoja (con talón)</label>'+
     '<label style="display:block;font-size:13px;margin:3px 0"><input type="radio" name="mb-fmt" value="zebra"> Etiqueta Zebra 104 × 75.8 mm</label>'+
     '<input type="radio" name="mb-tipo" value="kit" checked hidden><input type="radio" name="mb-cont" value="blanco" checked hidden>'+
+    '<div style="'+lb+'">Almacén <span style="font-weight:400">(se imprime en el marbete · opcional)</span></div><input type="text" id="mb-alm" placeholder="ej. EYEJAL" autocomplete="off" autocapitalize="characters" value="'+escAttr(almUlt)+'" style="'+inp+'">'+
     '<div style="display:flex;gap:8px"><div style="flex:1"><div style="'+lb+'">Primer folio</div><input type="number" id="mb-ini" min="1" value="'+(ult+1)+'" style="'+inp+'"></div>'+
     '<div style="flex:1" id="mb-cant-wrap"><div style="'+lb+'">Cantidad (en blanco)</div><input type="number" id="mb-cant" min="1" max="500" value="30" style="'+inp+'"></div></div>'+
     '<div style="'+lb+'">Reimprimir folios específicos <span style="font-weight:400">(opcional · ej. 25, 27-80)</span></div><input type="text" id="mb-lista" placeholder="Déjalo vacío para folios nuevos" autocomplete="off" style="'+inp+'">'+
@@ -5877,15 +5879,19 @@ function abrirMarbetes(){
   overlay.querySelector('#mb-ok').onclick=function(){
     const re=lista();
     if(re&&re.length){
-      imprimirMarbetes_(re.map(function(f){return {folio:f};}),q('mb-fmt'),q('mb-tipo')==='kit',overlay.querySelector('#mb-tit').value.trim()||'INVENTARIO FÍSICO');
+      const almTxt=overlay.querySelector('#mb-alm').value.trim().toUpperCase();
+      try{localStorage.setItem('mb_alm',almTxt);}catch(e){}
+      imprimirMarbetes_(re.map(function(f){return {folio:f,almacen:almTxt};}),q('mb-fmt'),q('mb-tipo')==='kit',overlay.querySelector('#mb-tit').value.trim()||'INVENTARIO FÍSICO');
       overlay.remove();
       return;
     }
     const n=total(),ini=parseInt(overlay.querySelector('#mb-ini').value,10);
     const datos=[];
+    const almTxt=overlay.querySelector('#mb-alm').value.trim().toUpperCase();
+    try{localStorage.setItem('mb_alm',almTxt);}catch(e){}
     for(let i=0;i<n;i++){
       const base=q('mb-cont')==='sel'?sel[i]:{};
-      datos.push(Object.assign({},base,{folio:ini+i}));
+      datos.push(Object.assign({},base,{folio:ini+i},almTxt?{almacen:almTxt}:{}));
     }
     imprimirMarbetes_(datos,q('mb-fmt'),q('mb-tipo')==='kit',overlay.querySelector('#mb-tit').value.trim()||'INVENTARIO FÍSICO');
     try{localStorage.setItem('mb_ult_folio',String(ini+n-1));
